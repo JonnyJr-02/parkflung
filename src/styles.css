@@ -831,7 +831,7 @@ button {
   display: flex;
   flex: 1;
   flex-direction: column-reverse;
-  gap: 6px;
+  gap: var(--gap, 6px);
   min-width: 0;
 }
 
@@ -840,8 +840,8 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 46px;
-  padding: 0 14px;
+  height: var(--pill, 46px);
+  padding: 0 calc(14px * var(--t, 1));
   border: 2px solid var(--edge);
   border-radius: 999px;
   background: var(--line);
@@ -856,7 +856,7 @@ button {
 .meter-label {
   overflow: hidden;
   font-family: var(--serif);
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--t, 1));
   line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -864,6 +864,7 @@ button {
 
 .meter-points {
   flex: none;
+  font-size: calc(1rem * var(--t, 1));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -913,8 +914,8 @@ button {
   --fill: var(--primary);
   position: relative;
   flex: none;
-  width: 34px;
-  height: calc(var(--h) + 16px);
+  width: calc(34px * var(--s, 1));
+  height: calc(var(--h) + 16px * var(--s, 1));
 }
 
 .thermo.tier-miss,
@@ -928,13 +929,13 @@ button {
 
 .thermo-tube {
   position: absolute;
-  left: 6px;
+  left: calc(6px * var(--s, 1));
   top: 0;
-  width: 22px;
+  width: calc(22px * var(--s, 1));
   height: var(--h);
   overflow: hidden;
   border: 2px solid var(--edge);
-  border-radius: 11px 11px 0 0;
+  border-radius: calc(11px * var(--s, 1)) calc(11px * var(--s, 1)) 0 0;
   border-bottom: 0;
   background: var(--line);
 }
@@ -951,7 +952,7 @@ button {
 .thermo-tick {
   position: absolute;
   right: 0;
-  width: 7px;
+  width: calc(7px * var(--s, 1));
   border-top: 2px solid var(--edge);
   opacity: 0.6;
 }
@@ -959,9 +960,9 @@ button {
 .thermo-bulb {
   position: absolute;
   left: 0;
-  bottom: -10px;
-  width: 34px;
-  height: 34px;
+  bottom: calc(-10px * var(--s, 1));
+  width: calc(34px * var(--s, 1));
+  height: calc(34px * var(--s, 1));
   border: 2px solid var(--edge);
   border-radius: 50%;
   background: var(--fill);

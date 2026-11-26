@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { screenHeight } from '../game/keyboard'
 import { sfx } from '../game/sound'
 import { OUTCOMES, TIER_INFO, type Outcome } from '../game/tiers'
 
-/** One rung of the ladder: pill height plus the gap, in CSS pixels (matches .meter-step). */
-const RUNG = 52
-const PILL = 46
+/** The smallest rung (pill height plus the gap, in CSS pixels) and the pill's share of it. */
+const MIN_RUNG = 52
+const MAX_RUNG = 124
+const PILL_SHARE = 46 / 52
+/** Pills stop growing here; a taller rung only spreads them apart. */
+const MAX_PILL = 76
 const INTRO_MS = 520
 /** The rarer the answer, the longer the climb (same timings as the slot machine had). */
 const CLIMB_MS: Record<Outcome, number> = { miss: 3200, c: 3800, n: 4600, r: 5400, e: 6400, t: 7600 }
@@ -14,8 +18,16 @@ const TEASE: Record<Outcome, number> = { miss: 0.85, c: 0.35, n: 0.4, r: 0.45, e
 const BELOW_MISS = 0.3
 const SETTLE_MS = 450
 const HOLD_MS = 1100
+/** A false stop: how long the bar hangs there before it climbs on. */
+const FAKE_HOLD_MS = 650
+/** The climb after a false stop: a start, plus a little for each rung. */
+const ON_MS = 1100
+const ON_PER_RUNG_MS = 650
+/** The chance of a false stop on each rung below the real one, and how many at most. */
+const FAKE_CHANCE = 0.35
+const MAX_FAKES = 2
 
-/** Time from the start to `onDone` when the bar falls back onto the answer (the other ending is a step shorter). */
+/** Time from the start to `onDone` when the bar falls back onto the answer, without false stops. */
 export function revealMs(outcome: Outcome): number {
   return INTRO_MS + CLIMB_MS[outcome] + SETTLE_MS + HOLD_MS
 }
@@ -29,50 +41,55 @@ export function pushesOn(outcome: Outcome, random: () => number = Math.random): 
   return outcome === 't' || random() < 0.5
 }
 
+/** One stop of the bar: where it pauses (a rung's middle), how far it creeps, the rung that flickers. */
+export interface ClimbStop {
+  /** Level of the pause: a rung's middle (rung i is at i + 0.5), or 0 under the ladder. */
+  pause: number
+  /** How far the bar creeps towards the rung above before it stops. */
+  far: number
+  /** The rung above that flickers while the bar creeps. */
+  tease: number
+  /** Milliseconds to climb here from the stop before. */
+  ms: number
+  /** A false stop: after it the bar climbs on to the next one. */
+  fake: boolean
+}
+
 /**
- * The climb of the bar up to `far` (in rungs), with a speed that keeps changing: the same shape as
- * before (quick at first, slower and slower), never faster than it, but with slow waves in the
- * speed and, before some rungs, a hesitation, as if it was stopping there, before it speeds up
- * again. Returns how long it takes and the level at each moment.
+ * The stops of the bar, from the bottom up. The last one is the real one: there it falls back on
+ * the answer, or pushes on to it. Before it, on the rungs below, the bar can stop as if it was
+ * undecided, and then climb on higher instead: from the outside the false stops look just like the
+ * real one. `ladder` goes from the bottom rung up; `target` is the answer's rung.
  */
-export function climbProfile(far: number, climb: number, random: () => number = Math.random): { total: number; levelAt: (ms: number) => number } {
-  const slices = 240
-  const base = (level: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, level / far)), 1 / 4)
-  const waves = [0, 1].map((n) => ({ cycles: 1.2 + n * 1.4 + random(), phase: random() * Math.PI * 2, depth: 0.12 + random() * 0.12 }))
-  const hesitations: Array<{ at: number; ms: number }> = []
-  for (let middle = 0.5; middle < far - 0.25; middle += 1) {
-    if (random() < 0.6) hesitations.push({ at: middle - 0.15, ms: 160 + random() * 380 })
+export function planClimb(
+  ladder: readonly Outcome[],
+  target: number,
+  pushOn: boolean,
+  random: () => number = Math.random,
+): { stops: ClimbStop[]; goal: number } {
+  // The top rung (Marco B.) fills the thermometer right to the end; the others stop at their middle.
+  const goal = target === ladder.length - 1 ? ladder.length : target + 0.5
+  const realRung = pushOn ? target - 1 : target
+  const apparent: Outcome | undefined = ladder[realRung]
+  const realPause = realRung >= 0 ? realRung + 0.5 : 0
+  const realFar = apparent ? realPause + TEASE[apparent] : BELOW_MISS
+  const fakeRungs: number[] = []
+  for (let rung = 0; rung < realRung; rung++) if (random() < FAKE_CHANCE) fakeRungs.push(rung)
+  // At most two, the highest ones: the bar stops, then climbs on to the next stop.
+  const chosen = fakeRungs.slice(-MAX_FAKES)
+  const stops: ClimbStop[] = []
+  let level = 0
+  for (const rung of chosen) {
+    const pause = rung + 0.5
+    const far = pause + TEASE[ladder[rung]!]
+    // The first stop is timed like a real stop on that rung, so its speed gives nothing away.
+    const ms = stops.length === 0 ? CLIMB_MS[ladder[rung]!] : ON_MS + ON_PER_RUNG_MS * (far - level)
+    stops.push({ pause, far, tease: rung + 1, ms, fake: true })
+    level = far
   }
-  // How much each hesitation adds to a slice: a bump just before the rung's middle.
-  const width = 0.14
-  const bumpWeight = (level: number, at: number) => Math.exp(-(((level - at) / width) ** 2))
-  const bumpTotal = width * Math.sqrt(Math.PI)
-  const times = [0]
-  for (let i = 1; i <= slices; i++) {
-    const from = ((i - 1) / slices) * far
-    const to = (i / slices) * far
-    const middle = (from + to) / 2
-    // Only ever slower than the plain climb: each wave adds between 0 and its depth.
-    const slow = 1 + waves.reduce((sum, wave) => sum + (wave.depth * (1 + Math.sin((middle / far) * wave.cycles * Math.PI * 2 + wave.phase))) / 2, 0)
-    let dt = (base(to) - base(from)) * climb * slow
-    for (const stop of hesitations) dt += (stop.ms * bumpWeight(middle, stop.at) * (to - from)) / bumpTotal
-    times.push(times[i - 1]! + dt)
-  }
-  const total = times[slices]!
-  const levelAt = (ms: number) => {
-    if (ms <= 0) return 0
-    if (ms >= total) return far
-    let low = 0
-    let high = slices
-    while (high - low > 1) {
-      const mid = (low + high) >> 1
-      if (times[mid]! <= ms) low = mid
-      else high = mid
-    }
-    const share = (ms - times[low]!) / Math.max(1e-6, times[high]! - times[low]!)
-    return ((low + share) / slices) * far
-  }
-  return { total, levelAt }
+  const ms = stops.length === 0 ? CLIMB_MS[apparent ?? ladder[0]!] : ON_MS + ON_PER_RUNG_MS * Math.max(0.5, realFar - level)
+  stops.push({ pause: realPause, far: realFar, tease: realRung + 1, ms, fake: false })
+  return { stops, goal }
 }
 
 function prefersReducedMotion(): boolean {
@@ -87,11 +104,14 @@ function buzz(ms: number) {
   }
 }
 
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 4)
+
 /**
  * The rarities light up from the bottom while a thermometer beside them fills up, slower and
- * slower; at the end the rung above flickers and the bar either falls back or pushes on to it.
- * Level 0 is the bottom of the ladder; rung i has its centre at i + 0.5. In hardcore the ladder
- * starts with the miss; without hardcore there is no miss and it starts with «bada che storia».
+ * slower; at a stop the rung above flickers and the bar either falls back, pushes on to it, or (a
+ * false stop) climbs on to stop again higher up. Level 0 is the bottom of the ladder; rung i has
+ * its centre at i + 0.5. In hardcore the ladder starts with the miss; without hardcore there is no
+ * miss and it starts with «bada che storia». The ladder grows to fill the phone's height.
  */
 export function RarityMeter({
   outcome,
@@ -111,17 +131,29 @@ export function RarityMeter({
   const [bottomLit, setBottomLit] = useState(false)
   const [tease, setTease] = useState(-1)
   const [done, setDone] = useState(false)
+  const [rung, setRung] = useState(MIN_RUNG)
+  const bodyRef = useRef<HTMLDivElement>(null)
   const fillRef = useRef<HTMLSpanElement>(null)
   const doneRef = useRef(onDone)
   doneRef.current = onDone
-  const height = ladder.length * RUNG - (RUNG - PILL)
+  const pill = Math.min(MAX_PILL, Math.round(rung * PILL_SHARE))
+  const height = ladder.length * rung - (rung - pill)
+
+  // Big rungs on a tall phone: the ladder fills the screen down to the bottom.
+  useLayoutEffect(() => {
+    const body = bodyRef.current
+    if (!body) return
+    const top = body.getBoundingClientRect().top + window.scrollY
+    const room = screenHeight() - top - 64
+    setRung(Math.round(Math.min(MAX_RUNG, Math.max(MIN_RUNG, (room + 6) / ladder.length))))
+  }, [ladder.length])
 
   useEffect(() => {
     const timers: number[] = []
     let frame = 0
     const show = (level: number) => {
-      const px = Math.max(0, level * RUNG - (RUNG - PILL) / 2)
-      fillRef.current?.style.setProperty('transform', `translateY(${(height - px).toFixed(1)}px)`)
+      const px = Math.max(0, level * rung - (rung - pill) / 2)
+      fillRef.current?.style.setProperty('transform', `translateY(${(height - Math.min(height, px)).toFixed(1)}px)`)
     }
     show(0)
     let stopRoll = () => {}
@@ -132,38 +164,62 @@ export function RarityMeter({
       buzz(outcome === 'miss' ? 60 : 30)
       timers.push(window.setTimeout(() => doneRef.current(), HOLD_MS))
     }
+    const pushOn = pushesOn(outcome)
+    const { stops, goal } = planClimb(ladder, target, pushOn)
     if (prefersReducedMotion()) {
-      show(target === ladder.length - 1 ? ladder.length : target + 0.5)
+      show(goal)
       setLit(target)
       if (!missAtBottom) setBottomLit(true)
       finish()
       return () => timers.forEach(clearTimeout)
     }
-    // Two endings that look the same until the very last moment: the bar pauses on a rung and the
-    // one above flickers. Either it falls back (the answer is the paused rung) or it pushes on and
-    // the flickering rung lights up (the answer is that one). Half and half: for a miss going up,
-    // the bar waits low in the bulb while the miss flickers, then rises onto it.
-    const pushOn = pushesOn(outcome)
-    const apparent: Outcome | undefined = pushOn ? ladder[target - 1] : outcome
-    // The top rung (Marco B.) fills the thermometer right to the end; the others stop at their middle.
-    const goal = target === ladder.length - 1 ? ladder.length : target + 0.5
-    const pause = pushOn ? target - 0.5 : goal
-    const far = apparent ? pause + TEASE[apparent] : BELOW_MISS
-    const teaseRung = pushOn ? target : target + 1
-    // The climb is timed for the rung where the bar pauses, so its speed gives nothing away.
-    const { total: climb, levelAt } = climbProfile(far, CLIMB_MS[apparent ?? ladder[0]!])
+    // The timeline: a climb to each stop, a hang at each false stop, then the last move.
+    const legs: Array<{ from: number; stop: ClimbStop; start: number; end: number; hangEnd: number }> = []
+    let clock = 0
+    let from = 0
+    for (const stop of stops) {
+      const end = clock + stop.ms
+      const hangEnd = stop.fake ? end + FAKE_HOLD_MS : end
+      legs.push({ from, stop, start: clock, end, hangEnd })
+      clock = hangEnd
+      from = stop.far
+    }
+    const climbEnd = clock
+    const last = stops[stops.length - 1]!
     let shown = 0
     let bottomHeard = false
     let settled = false
+    let leg = -1
+    let hanging = false
     timers.push(
       window.setTimeout(() => {
-        stopRoll = sfx.roll()
         const start = performance.now()
         const run = (now: number) => {
           const elapsed = now - start
           let level: number
-          if (elapsed < climb) {
-            level = levelAt(elapsed)
+          let teasing = -1
+          if (elapsed < climbEnd) {
+            const index = legs.findIndex((each) => elapsed < each.hangEnd)
+            const current = legs[index]!
+            if (index !== leg) {
+              // A new climb: the roll starts again, with a lift after a false stop.
+              leg = index
+              hanging = false
+              stopRoll()
+              if (index > 0) sfx.up()
+              stopRoll = sfx.roll()
+            }
+            if (elapsed < current.end) {
+              const t = (elapsed - current.start) / (current.end - current.start)
+              level = current.from + (current.stop.far - current.from) * easeOut(t)
+            } else {
+              // Hanging at a false stop, the roll quiet.
+              if (!hanging) stopRoll()
+              hanging = true
+              level = current.stop.far
+            }
+            const { pause, tease: above } = current.stop
+            if (level > Math.max(0.1, pause + 0.15) && above < ladder.length) teasing = above
           } else {
             if (!settled) {
               // The moment of truth: the bar pushes on, or falls back.
@@ -172,9 +228,9 @@ export function RarityMeter({
               if (pushOn) sfx.up()
               else sfx.down()
             }
-            const t = Math.min(1, (elapsed - climb) / SETTLE_MS)
+            const t = Math.min(1, (elapsed - climbEnd) / SETTLE_MS)
             const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
-            level = far + (goal - far) * eased
+            level = last.far + (goal - last.far) * eased
           }
           show(level)
           // Rungs light up as the bar reaches their middle and stay lit (the miss only if it is the answer).
@@ -190,9 +246,8 @@ export function RarityMeter({
             sfx.rung(reached)
             buzz(8)
           }
-          // The rung above the pause flickers while the bar creeps towards it.
-          setTease(elapsed < climb && level > Math.max(0.1, pause + 0.15) && teaseRung < ladder.length ? teaseRung : -1)
-          if (elapsed < climb + SETTLE_MS) frame = requestAnimationFrame(run)
+          setTease(teasing)
+          if (elapsed < climbEnd + SETTLE_MS) frame = requestAnimationFrame(run)
           else finish()
         }
         frame = requestAnimationFrame(run)
@@ -203,9 +258,10 @@ export function RarityMeter({
       cancelAnimationFrame(frame)
       stopRoll()
     }
-  }, [outcome, target, height, ladder, missAtBottom])
+  }, [outcome, target, height, rung, pill, ladder, missAtBottom])
 
   const fillClass = done ? `tier-${outcome}` : lit > 0 ? `tier-${ladder[lit]}` : bottomLit ? `tier-${ladder[0]}` : 'idle'
+  const scale = Math.min(1.5, rung / MIN_RUNG)
 
   return (
     <section className={`meter${done ? ' done' : ''}`} aria-live="polite">
@@ -221,7 +277,11 @@ export function RarityMeter({
           </span>
         )}
       </p>
-      <div className="meter-body" style={{ '--h': `${height}px` } as CSSProperties}>
+      <div
+        ref={bodyRef}
+        className="meter-body"
+        style={{ '--h': `${height}px`, '--pill': `${pill}px`, '--gap': `${rung - pill}px`, '--s': scale, '--t': Math.min(1.2, scale) } as CSSProperties}
+      >
         <ol className="meter-steps">
           {ladder.map((tier, index) => {
             const on = index === 0 ? (missAtBottom ? done && outcome === tier : bottomLit) : index <= lit
@@ -238,7 +298,7 @@ export function RarityMeter({
           <span className="thermo-tube">
             <span className="thermo-fill" ref={fillRef} />
             {ladder.map((tier, index) => (
-              <span key={tier} className="thermo-tick" style={{ bottom: `${index * RUNG + PILL / 2}px` }} />
+              <span key={tier} className="thermo-tick" style={{ bottom: `${index * rung + pill / 2}px` }} />
             ))}
           </span>
           <span className="thermo-bulb" />

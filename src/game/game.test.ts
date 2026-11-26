@@ -429,23 +429,25 @@ describe('trophies', () => {
 })
 
 describe('the thermometer', () => {
-  it('climbs with an uneven speed, never faster than before, and gets there', async () => {
-    const { climbProfile } = await import('../components/RarityMeter')
-    let seed = 7
-    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-    const { total, levelAt } = climbProfile(4.5, 4600, random)
-    expect(total).toBeGreaterThanOrEqual(4600)
-    expect(levelAt(total)).toBeCloseTo(4.5)
-    expect(levelAt(0)).toBe(0)
-    // Never faster than the plain climb (quick at first, then slower).
-    const plain = (ms: number) => 4.5 * (1 - Math.pow(1 - Math.min(1, ms / 4600), 4))
-    for (let ms = 0; ms <= total; ms += 50) expect(levelAt(ms)).toBeLessThanOrEqual(plain(ms) + 1e-6)
-    // Always going up.
-    let last = 0
-    for (let ms = 0; ms <= total; ms += 20) {
-      expect(levelAt(ms)).toBeGreaterThanOrEqual(last - 1e-9)
-      last = levelAt(ms)
-    }
+  it('can stop as if undecided on lower rungs, then climb on to the real stop', async () => {
+    const { planClimb } = await import('../components/RarityMeter')
+    const ladder = ['c', 'n', 'r', 'e', 't'] as const
+    // Never a false stop: one stop, on the answer (falls back) or the rung below (pushes on).
+    expect(planClimb(ladder, 3, false, () => 0.99).stops.map((stop) => stop.pause)).toEqual([3.5])
+    expect(planClimb(ladder, 3, true, () => 0.99).stops.map((stop) => stop.pause)).toEqual([2.5])
+    // Always: at most two false stops, the highest rungs below the real one, then the real one.
+    const { stops, goal } = planClimb(ladder, 4, true, () => 0)
+    expect(stops.map((stop) => [stop.pause, stop.fake])).toEqual([
+      [1.5, true],
+      [2.5, true],
+      [3.5, false],
+    ])
+    // Marco B. fills the thermometer to the top.
+    expect(goal).toBe(5)
+    // Each stop is higher than the one before, and the rung above it flickers.
+    for (let i = 1; i < stops.length; i++) expect(stops[i]!.far).toBeGreaterThan(stops[i - 1]!.far)
+    expect(stops.map((stop) => stop.tease)).toEqual([2, 3, 4])
+    // A miss going up waits in the bulb: no rung below for a false stop.
+    expect(planClimb(['miss', ...ladder], 0, true, () => 0).stops).toHaveLength(1)
   })
 })
-

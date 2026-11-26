@@ -40,9 +40,10 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
 - **Fasce di rarità:** morto di CACCA ADDOSSO ! (0), bada che storia (10), parata col petto (25),
   Shave like a Bomber! (50), Jonny 🍆 (75), Marco B. (100).
 - **Rivelazione:** il termometro si ferma, il gradino vicino lampeggia e poi la barra sale o ricade,
-  metà e metà, per ogni fascia (anche per «morto di CACCA ADDOSSO !»). La salita ha una velocità
-  sempre diversa: mai più veloce di prima, rallenta vicino ad alcuni gradini come se si fermasse lì e poi
-  riaccelera. Con Marco B. la barra riempie il termometro fino in cima.
+  metà e metà, per ogni fascia (anche per «morto di CACCA ADDOSSO !»). Prima della sosta vera la barra
+  può fermarsi indecisa anche su uno o due gradini più in basso (con il gradino sopra che lampeggia) e poi
+  ripartire più in alto. Con Marco B. la barra riempie il termometro fino in cima. Il termometro si
+  allarga fino a riempire lo schermo del telefono.
 - **Domande:** 1516, di ogni genere, in ordine casuale diverso per ogni telefono. Escono prima
   quelle mai giocate, mai una ripetuta nella stessa partita e mai due della stessa famiglia vicine
   (per esempio due «Una città del…»); in Impostazioni si può scegliere se, finite quelle, devono ricapitare.
