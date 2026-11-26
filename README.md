@@ -40,7 +40,9 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
 - **Fasce di rarità:** morto di CACCA ADDOSSO ! (0), bada che storia (10), parata col petto (25),
   Shave like a Bomber! (50), Jonny 🍆 (75), Marco B. (100).
 - **Rivelazione:** il termometro si ferma, il gradino vicino lampeggia e poi la barra sale o ricade,
-  metà e metà, per ogni fascia (anche per «morto di CACCA ADDOSSO !»).
+  metà e metà, per ogni fascia (anche per «morto di CACCA ADDOSSO !»). La salita ha una velocità
+  sempre diversa: mai più veloce di prima, rallenta vicino ad alcuni gradini come se si fermasse lì e poi
+  riaccelera. Con Marco B. la barra riempie il termometro fino in cima.
 - **Domande:** 1516, di ogni genere, in ordine casuale diverso per ogni telefono. Escono prima
   quelle mai giocate, mai una ripetuta nella stessa partita e mai due della stessa famiglia vicine
   (per esempio due «Una città del…»); in Impostazioni si può scegliere se, finite quelle, devono ricapitare.
@@ -80,7 +82,7 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
 - **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 22 trofei. «Gioco finito» e «Gioco finito
   hardcore» chiedono il traguardo di tutti e 5 i mondi nella stessa modalità; per ogni mondo un trofeo per
   ogni timer (15 s diamante, 30 s oro, 45 s argento, 60 s bronzo), in facile o hardcore. Conta il timer
-  con cui è iniziata la partita. La prima volta dopo l'aggiornamento la Home si oscura e una freccia indica
+  con cui è iniziata la partita. I trofei appena vinti compaiono in un pop-up a tutto schermo, subito dopo l'arrivo e prima del riepilogo. La prima volta dopo l'aggiornamento la Home si oscura e una freccia indica
   il pulsante: si continua solo toccandolo.
 - **Nuove domande:** Impostazioni → «Carica domande da file» (JSON o testo, c'è un file di esempio).
 

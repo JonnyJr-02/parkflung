@@ -4,7 +4,7 @@ import { Finale } from './components/Finale'
 import { Game, scoreOf, type Result } from './components/Game'
 import { GameOver } from './components/GameOver'
 import { Home, Settings, Summary } from './components/Screens'
-import { Trophies } from './components/Trophies'
+import { Trophies, TrophyPopup } from './components/Trophies'
 import { StepDone } from './components/StepDone'
 import { SurpriseSquare } from './components/Surprise'
 import { mergeBank, pickNext } from './game/bank'
@@ -34,6 +34,8 @@ type View =
    */
   | { name: 'finale'; world: WorldId; results: Result[]; target: number; hardcore: boolean; unlocked?: WorldId; trophies?: string[] }
   | { name: 'summary'; world: WorldId; results: Result[]; target: number; hardcore: boolean }
+  /** The trophies just won, full screen, between the arrival and the summary. */
+  | { name: 'trophy'; world: WorldId; results: Result[]; target: number; hardcore: boolean; trophies: string[] }
   /** The end of the whole game, after the arrival of the last world and its summary: the credits. */
   | { name: 'credits'; world: WorldId }
   /** Development only: one step show on its own. */
@@ -271,11 +273,29 @@ export function App() {
           target={view.target}
           questions={view.results.length}
           unlocked={view.unlocked ? worldInfo(view.unlocked) : undefined}
-          trophies={view.trophies}
-          onDone={toSummary}
+          onDone={
+            view.trophies?.length
+              ? () =>
+                  setView({
+                    name: 'trophy',
+                    world: view.world,
+                    results: view.results,
+                    target: view.target,
+                    hardcore: view.hardcore,
+                    trophies: view.trophies!,
+                  })
+              : toSummary
+          }
         />
       )
     }
+    case 'trophy':
+      return (
+        <TrophyPopup
+          ids={view.trophies}
+          onDone={() => setView({ name: 'summary', world: view.world, results: view.results, target: view.target, hardcore: view.hardcore })}
+        />
+      )
     case 'credits':
       return <EndCredits onDone={() => setView({ name: 'home' })} />
     case 'step':

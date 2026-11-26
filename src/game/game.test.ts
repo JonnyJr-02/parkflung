@@ -428,3 +428,24 @@ describe('trophies', () => {
   })
 })
 
+describe('the thermometer', () => {
+  it('climbs with an uneven speed, never faster than before, and gets there', async () => {
+    const { climbProfile } = await import('../components/RarityMeter')
+    let seed = 7
+    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+    const { total, levelAt } = climbProfile(4.5, 4600, random)
+    expect(total).toBeGreaterThanOrEqual(4600)
+    expect(levelAt(total)).toBeCloseTo(4.5)
+    expect(levelAt(0)).toBe(0)
+    // Never faster than the plain climb (quick at first, then slower).
+    const plain = (ms: number) => 4.5 * (1 - Math.pow(1 - Math.min(1, ms / 4600), 4))
+    for (let ms = 0; ms <= total; ms += 50) expect(levelAt(ms)).toBeLessThanOrEqual(plain(ms) + 1e-6)
+    // Always going up.
+    let last = 0
+    for (let ms = 0; ms <= total; ms += 20) {
+      expect(levelAt(ms)).toBeGreaterThanOrEqual(last - 1e-9)
+      last = levelAt(ms)
+    }
+  })
+})
+

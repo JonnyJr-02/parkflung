@@ -1,7 +1,9 @@
-import { useLayoutEffect, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { sfx } from '../game/sound'
 import { useSavedState } from '../game/store'
-import { TROPHIES, type Trophy } from '../game/trophies'
+import { TROPHIES, trophyInfo, type Trophy } from '../game/trophies'
 import { WORLDS } from '../game/worlds'
+import { prefersReducedMotion, startShow } from './Finale'
 
 /** A little cup: the trophies button on the home screen. */
 export function CupIcon() {
@@ -144,3 +146,62 @@ export function TrophyTour({ target }: { target: RefObject<HTMLElement | null> }
     </div>
   )
 }
+
+/**
+ * Full screen, right after the arrival and before the summary, when the game won trophies: the
+ * medals drop in one by one with confetti, then the button to go on.
+ */
+export function TrophyPopup({ ids, onDone }: { ids: string[]; onDone: () => void }) {
+  const trophies = ids.map(trophyInfo).filter((trophy): trophy is Trophy => !!trophy)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || prefersReducedMotion()) return
+    return startShow(canvas, 3)
+  }, [])
+
+  useEffect(() => {
+    sfx.unlock(true)
+    try {
+      navigator.vibrate?.([60, 40, 60, 40, 200])
+    } catch {
+      // Vibration is a bonus.
+    }
+    const timer = window.setTimeout(() => setReady(true), prefersReducedMotion() ? 0 : 1200 + trophies.length * 350)
+    return () => clearTimeout(timer)
+  }, [trophies.length])
+
+  useEffect(() => {
+    if (ready) buttonRef.current?.focus({ preventScroll: true })
+  }, [ready])
+
+  const title = trophies.length === 1 ? 'Trofeo sbloccato!' : `${trophies.length} trofei sbloccati!`
+  return (
+    <div className="trophy-popup" role="dialog" aria-modal="true" aria-label={`${title} ${trophies.map((trophy) => trophy.name).join(', ')}`}>
+      <div className="finale-rays" aria-hidden="true" />
+      <canvas ref={canvasRef} className="finale-canvas" aria-hidden="true" />
+      <div className="trophy-popup-center">
+        <p className="finale-kicker">Nuovo nella bacheca</p>
+        <h1 className="trophy-popup-title">{title}</h1>
+        <ul className="trophy-popup-list">
+          {trophies.map((trophy, index) => (
+            <li key={trophy.id} className={`trophy won metal-${trophy.metal}`} style={{ '--i': index } as CSSProperties}>
+              <span className="trophy-medal" aria-hidden="true">
+                <span className="trophy-icon">{trophy.icon}</span>
+              </span>
+              <span className="trophy-popup-name">{trophy.name}</span>
+              <span className="trophy-popup-how">{trophy.how}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <button ref={buttonRef} type="button" className={ready ? 'finale-button show' : 'finale-button'} onClick={onDone} tabIndex={ready ? 0 : -1}>
+        Vedi il riepilogo
+      </button>
+    </div>
+  )
+}
+
