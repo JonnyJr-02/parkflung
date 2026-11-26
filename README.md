@@ -43,7 +43,7 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   metà e metà, per ogni fascia (anche per «morto di CACCA ADDOSSO !»). Prima della sosta vera la barra
   può fermarsi indecisa anche su uno o due gradini più in basso (con il gradino sopra che lampeggia) e poi
   ripartire più in alto. Con Marco B. la barra riempie il termometro fino in cima. Il termometro si
-  allarga fino a riempire lo schermo del telefono.
+  allunga fino a riempire lo schermo del telefono; le rarità restano della loro misura, più distanziate.
 - **Domande:** 1516, di ogni genere, in ordine casuale diverso per ogni telefono. Escono prima
   quelle mai giocate, mai una ripetuta nella stessa partita e mai due della stessa famiglia vicine
   (per esempio due «Una città del…»); in Impostazioni si può scegliere se, finite quelle, devono ricapitare.

@@ -7,8 +7,8 @@ import { OUTCOMES, TIER_INFO, type Outcome } from '../game/tiers'
 const MIN_RUNG = 52
 const MAX_RUNG = 124
 const PILL_SHARE = 46 / 52
-/** Pills stop growing here; a taller rung only spreads them apart. */
-const MAX_PILL = 76
+/** The rarities keep their size; a taller rung only spreads them apart. */
+const MAX_PILL = 46
 const INTRO_MS = 520
 /** The rarer the answer, the longer the climb (same timings as the slot machine had). */
 const CLIMB_MS: Record<Outcome, number> = { miss: 3200, c: 3800, n: 4600, r: 5400, e: 6400, t: 7600 }
@@ -280,7 +280,7 @@ export function RarityMeter({
       <div
         ref={bodyRef}
         className="meter-body"
-        style={{ '--h': `${height}px`, '--pill': `${pill}px`, '--gap': `${rung - pill}px`, '--s': scale, '--t': Math.min(1.2, scale) } as CSSProperties}
+        style={{ '--h': `${height}px`, '--pill': `${pill}px`, '--gap': `${rung - pill}px`, '--s': scale } as CSSProperties}
       >
         <ol className="meter-steps">
           {ladder.map((tier, index) => {
