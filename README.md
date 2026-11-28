@@ -80,8 +80,9 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   spostano con il terreno. Nella Home i pulsanti dei mondi restano sempre in fondo allo schermo.
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
-- **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 22 trofei. «Gioco finito» e «Gioco finito
-  hardcore» chiedono il traguardo di tutti e 5 i mondi nella stessa modalità; per ogni mondo un trofeo per
+- **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 27 trofei. Ogni mondo ha il suo trofeo appena
+  se ne raggiunge il traguardo, con o senza timer (quelli già raggiunti lo ricevono subito). «Gioco finito» e «Gioco finito
+  hardcore» chiedono il traguardo di tutti e 5 i mondi nella stessa modalità; per ogni mondo anche un trofeo per
   ogni timer (15 s diamante, 30 s oro, 45 s argento, 60 s bronzo), in facile o hardcore. Conta il timer
   con cui è iniziata la partita. I trofei appena vinti compaiono in un pop-up a tutto schermo, subito dopo l'arrivo e prima del riepilogo. La prima volta dopo l'aggiornamento la Home si oscura e una freccia indica
   il pulsante: si continua solo toccandolo.

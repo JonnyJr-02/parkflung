@@ -5201,6 +5201,17 @@ button {
   grid-template-columns: repeat(2, 1fr);
 }
 
+.trophy-row.five {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.trophy-row.five .trophy-medal {
+  width: 54px;
+  height: 54px;
+  font-size: 1.45rem;
+}
+
 .trophy {
   display: flex;
   flex-direction: column;
@@ -5263,6 +5274,7 @@ button {
 .metal-silver { --medal: #eef1f5; --medal-ring: #b9c2cf; }
 .metal-bronze { --medal: #f4c79b; --medal-ring: #c98a52; }
 .metal-ruby { --medal: #ffb3b3; --medal-ring: #e8323c; }
+.metal-emerald { --medal: #b8f0cf; --medal-ring: #2fa56a; }
 
 .trophy.won.metal-diamond .trophy-medal {
   box-shadow: 0 3px 0 var(--edge), inset 0 0 0 4px var(--medal-ring), 0 0 16px rgb(127 214 245 / 0.8);

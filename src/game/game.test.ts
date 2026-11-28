@@ -405,7 +405,7 @@ describe('tall screens', () => {
 describe('trophies', () => {
   it('are two for the end of the game and four for each world, with different icons', async () => {
     const { TROPHIES } = await import('./trophies')
-    expect(TROPHIES).toHaveLength(2 + 5 * 4)
+    expect(TROPHIES).toHaveLength(2 + 5 * 5)
     expect(new Set(TROPHIES.map((trophy) => trophy.icon)).size).toBe(TROPHIES.length)
     expect(new Set(TROPHIES.map((trophy) => trophy.id)).size).toBe(TROPHIES.length)
   })
@@ -413,18 +413,19 @@ describe('trophies', () => {
   it('are won by the arrival with its mode and timer', async () => {
     const { trophiesFor } = await import('./trophies')
     const four = ['parcheggio', 'tigros', 'casa', 'varigotti'] as const
-    // The end of the game in a mode only with every world done in that same mode.
-    expect(trophiesFor({ world: 'decanter', hardcore: false, timer: 0, cleared: { easy: [...four], hardcore: [] } })).toEqual(['fine-facile'])
-    expect(trophiesFor({ world: 'decanter', hardcore: true, timer: 0, cleared: { easy: [...four], hardcore: [] } })).toEqual([])
+    // Every arrival wins its world; the end of the game in a mode only with every world in that mode.
+    expect(trophiesFor({ world: 'decanter', hardcore: false, timer: 0, cleared: { easy: [...four], hardcore: [] } })).toEqual([
+      'decanter-completato',
+      'fine-facile',
+    ])
+    expect(trophiesFor({ world: 'decanter', hardcore: true, timer: 0, cleared: { easy: [...four], hardcore: [] } })).toEqual(['decanter-completato'])
     expect(trophiesFor({ world: 'decanter', hardcore: true, timer: 45, cleared: { easy: [], hardcore: [...four] } })).toEqual([
-      'fine-hardcore',
+      'decanter-completato',
       'decanter-45',
-    ])
-    expect(trophiesFor({ world: 'casa', hardcore: true, timer: 0, cleared: { easy: [], hardcore: ['parcheggio', 'tigros', 'varigotti', 'decanter'] } })).toEqual([
       'fine-hardcore',
     ])
-    expect(trophiesFor({ world: 'tigros', hardcore: true, timer: 15, cleared: { easy: [], hardcore: [] } })).toEqual(['tigros-15'])
-    expect(trophiesFor({ world: 'casa', hardcore: false, timer: 120, cleared: { easy: [], hardcore: [] } })).toEqual([])
+    expect(trophiesFor({ world: 'tigros', hardcore: true, timer: 15, cleared: { easy: [], hardcore: [] } })).toEqual(['tigros-completato', 'tigros-15'])
+    expect(trophiesFor({ world: 'casa', hardcore: false, timer: 120, cleared: { easy: [], hardcore: [] } })).toEqual(['casa-completato'])
   })
 })
 

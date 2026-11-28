@@ -2,7 +2,7 @@ import { TIMER_CHOICES } from './timer'
 import { WORLDS, type WorldId } from './worlds'
 
 /** The medal a trophy is drawn as: the faster the timer, the rarer the metal. */
-export type TrophyMetal = 'diamond' | 'gold' | 'silver' | 'bronze' | 'ruby'
+export type TrophyMetal = 'diamond' | 'gold' | 'silver' | 'bronze' | 'ruby' | 'emerald'
 
 export interface Trophy {
   id: string
@@ -13,8 +13,17 @@ export interface Trophy {
   metal: TrophyMetal
   /** The world of a timer trophy. */
   world?: WorldId
-  /** Seconds of the timer for a timer trophy. */
+  /** Seconds of the timer for a timer trophy; none for the world's own trophy. */
   seconds?: number
+}
+
+/** The trophy for reaching a world's arrival at all: any mode, with or without the timer. */
+const WORLD_ICONS: Record<WorldId, string> = {
+  parcheggio: '🔑',
+  tigros: '🧾',
+  casa: '🏡',
+  varigotti: '🏖️',
+  decanter: '🍷',
 }
 
 const METAL_BY_SECONDS: Record<number, TrophyMetal> = { 15: 'diamond', 30: 'gold', 45: 'silver', 60: 'bronze' }
@@ -43,8 +52,16 @@ export const TROPHIES: readonly Trophy[] = [
     how: `Completa il gioco in modalità hardcore: arriva al traguardo di tutti e ${WORLDS.length} i mondi con hardcore acceso.`,
     metal: 'ruby',
   },
-  ...WORLDS.flatMap((world) =>
-    TIMER_CHOICES.map(
+  ...WORLDS.flatMap((world) => [
+    {
+      id: `${world.id}-completato`,
+      icon: WORLD_ICONS[world.id],
+      name: `${world.name} completato`,
+      how: `Arriva ${world.arrival.to}, con o senza timer, in facile o hardcore.`,
+      metal: 'emerald' as const,
+      world: world.id,
+    },
+    ...TIMER_CHOICES.map(
       (seconds, index): Trophy => ({
         id: `${world.id}-${seconds}`,
         icon: TIME_ICONS[world.id][index]!,
@@ -55,7 +72,7 @@ export const TROPHIES: readonly Trophy[] = [
         seconds,
       }),
     ),
-  ),
+  ]),
 ]
 
 export function trophyInfo(id: string): Trophy | undefined {
@@ -74,9 +91,10 @@ export interface Cleared {
  * `timer` is 0 when the timer was off.
  */
 export function trophiesFor({ world, hardcore, timer, cleared }: { world: WorldId; hardcore: boolean; timer: number; cleared: Cleared }): string[] {
-  const won: string[] = []
+  // Every arrival wins the world's own trophy.
+  const won: string[] = [`${world}-completato`]
   const done = new Set([...(hardcore ? cleared.hardcore : cleared.easy), world])
-  if (WORLDS.every((each) => done.has(each.id))) won.push(hardcore ? 'fine-hardcore' : 'fine-facile')
   if ((TIMER_CHOICES as readonly number[]).includes(timer)) won.push(`${world}-${timer}`)
+  if (WORLDS.every((each) => done.has(each.id))) won.push(hardcore ? 'fine-hardcore' : 'fine-facile')
   return won
 }

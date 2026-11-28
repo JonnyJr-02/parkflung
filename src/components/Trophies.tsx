@@ -23,7 +23,7 @@ function Medal({ trophy, won }: { trophy: Trophy; won: number | undefined }) {
         <span className="trophy-icon">{trophy.icon}</span>
         {!won && <span className="trophy-lock">🔒</span>}
       </span>
-      <span className="trophy-name">{trophy.seconds ? `${trophy.seconds} s` : trophy.name}</span>
+      <span className="trophy-name">{trophy.seconds ? `${trophy.seconds} s` : trophy.world ? 'Finito' : trophy.name}</span>
       <span className="sr-only">
         {trophy.name}: {won ? `vinto il ${new Date(won).toLocaleDateString('it-IT')}` : `da vincere. ${trophy.how}`}
       </span>
@@ -84,12 +84,15 @@ export function Trophies({ onBack }: { onBack: () => void }) {
           <h2>
             {world.icon} {world.name}
           </h2>
-          <ul className="trophy-row">
+          <ul className="trophy-row five">
             {TROPHIES.filter((trophy) => trophy.world === world.id).map((trophy) => (
               <Medal key={trophy.id} trophy={trophy} won={saved.trophies[trophy.id]} />
             ))}
           </ul>
-          <p className="note">Arriva {world.arrival.to} con il timer a 15, 30, 45 o 60 secondi per domanda: un trofeo per ogni tempo.</p>
+          <p className="note">
+            Arriva {world.arrival.to}: un trofeo appena ci arrivi, con o senza timer, e uno per ogni tempo del timer (15, 30,
+            45 o 60 secondi per domanda).
+          </p>
         </section>
       ))}
     </main>

@@ -112,6 +112,11 @@ export function App() {
     playTune(tune)
   }, [tune])
 
+  // The worlds already reached before their own trophy existed: it is theirs, without a pop-up.
+  useEffect(() => {
+    winTrophies(getState().reached.map((world) => `${world}-completato`))
+  }, [])
+
   // Hardcore mode turns the whole game red.
   const theme = saved.hardcore ? 'hardcore' : 'light'
   useEffect(() => {
