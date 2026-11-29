@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import jo from '../assets/credits/01-jo.jpg'
+import chri from '../assets/credits/02-chri.jpg'
+import ale from '../assets/credits/03-ale.jpg'
+import tina from '../assets/credits/04-tina.jpg'
+import sara from '../assets/credits/05-sara.jpg'
+import roma from '../assets/credits/06-roma.jpg'
+import colo from '../assets/credits/07-colo.jpg'
+import vale from '../assets/credits/08-vale.jpg'
+import nico from '../assets/credits/09-nico.jpg'
 import { sfx } from '../game/sound'
 import { WORLDS } from '../game/worlds'
 import { prefersReducedMotion, startShow } from './Finale'
@@ -11,14 +20,31 @@ export const CREDITS: ReadonlyArray<{ role: string; name: string }> = [
   { role: 'Music design', name: 'Claude' },
 ]
 
-/** And who did not. */
-export const NO_MERIT: readonly string[] = ['Jo', 'Chri', 'Ale', 'Tina', 'Sara', 'Roma', 'Colo', 'Vale', 'Nico']
+/** And who did not, each with a photo under the name. */
+export const NO_MERIT: ReadonlyArray<{ name: string; photo: string }> = [
+  { name: 'Jo', photo: jo },
+  { name: 'Chri', photo: chri },
+  { name: 'Ale', photo: ale },
+  { name: 'Tina', photo: tina },
+  { name: 'Sara', photo: sara },
+  { name: 'Roma', photo: roma },
+  { name: 'Colo', photo: colo },
+  { name: 'Vale', photo: vale },
+  { name: 'Nico', photo: nico },
+]
 
-/**
- * How long the big title stays before the credits start rolling. With the roll (styles.css,
- * .credits-roll: 0.4 s + 48 s, slow) and the wait for the button, the whole end lasts about 54 seconds.
- */
+/** How long the big title stays before the credits start rolling. */
 const TITLE_MS = 4000
+/**
+ * How fast the credits roll, in pixels a second: slow, like at the cinema. The roll lasts as long
+ * as its height needs at this speed (with the photos, about a minute and a half on a phone).
+ */
+const ROLL_SPEED = 39
+
+/** In development, `?titoli&ferma` shows the credits standing still, all at once, to check them. */
+function standingStill(): boolean {
+  return import.meta.env.DEV && new URLSearchParams(location.search).has('ferma')
+}
 
 type Phase = 'title' | 'roll' | 'end'
 
@@ -30,8 +56,17 @@ type Phase = 'title' | 'roll' | 'end'
 export function EndCredits({ onDone }: { onDone: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const [phase, setPhase] = useState<Phase>('title')
+  const still = standingStill()
+  const [phase, setPhase] = useState<Phase>(still ? 'roll' : 'title')
   const [ready, setReady] = useState(false)
+  const rollRef = useRef<HTMLDivElement>(null)
+
+  // The roll takes as long as its height needs at the same slow speed.
+  useLayoutEffect(() => {
+    const roll = rollRef.current
+    if (phase !== 'roll' || !roll || still) return
+    roll.style.animationDuration = `${((roll.offsetHeight + window.innerHeight) / ROLL_SPEED).toFixed(1)}s`
+  }, [phase, still])
 
   // Fireworks for the title and again for the end; while the credits roll the sky stays quiet.
   const fireworks = phase !== 'roll'
@@ -48,12 +83,13 @@ export function EndCredits({ onDone }: { onDone: () => void }) {
     } catch {
       // Vibration is a bonus.
     }
+    if (still) return
     const timer = window.setTimeout(() => setPhase('roll'), prefersReducedMotion() ? 2500 : TITLE_MS)
     return () => clearTimeout(timer)
-  }, [])
+  }, [still])
 
   useEffect(() => {
-    if (phase === 'roll' && prefersReducedMotion()) {
+    if (phase === 'roll' && prefersReducedMotion() && !still) {
       // Without motion the credits stand still on screen for a while.
       const timer = window.setTimeout(() => setPhase('end'), 6000)
       return () => clearTimeout(timer)
@@ -87,9 +123,10 @@ export function EndCredits({ onDone }: { onDone: () => void }) {
         </ol>
       </div>
       {phase !== 'title' && (
-        <div className="credits-viewport">
+        <div className={still ? 'credits-viewport still' : 'credits-viewport'}>
           <div
-            className="credits-roll"
+            ref={rollRef}
+            className={still ? 'credits-roll still' : 'credits-roll'}
             onAnimationEnd={(event) => {
               if (event.target === event.currentTarget) setPhase('end')
             }}
@@ -106,9 +143,12 @@ export function EndCredits({ onDone }: { onDone: () => void }) {
             <div className="credits-row credits-nobody">
               <p className="credits-role">Assolutamente nessun merito</p>
               <ol className="credits-list">
-                {NO_MERIT.map((name, index) => (
-                  <li key={name}>
-                    <span className="credits-number">{index + 1}.</span> {name}
+                {NO_MERIT.map(({ name, photo }, index) => (
+                  <li key={name} className="credits-person" style={{ '--i': index } as CSSProperties}>
+                    <span className="credits-person-name">
+                      <span className="credits-number">{index + 1}.</span> {name}
+                    </span>
+                    <img className="credits-photo" src={photo} alt={name} width={150} height={150} decoding="async" />
                   </li>
                 ))}
               </ol>
