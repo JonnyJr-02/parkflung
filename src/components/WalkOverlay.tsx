@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { stepOf, stopsFor, TIER_INFO, type Outcome } from '../game/tiers'
 import type { WorldInfo } from '../game/worlds'
-import { Scene } from './Scene'
+import { Scene, type Shine } from './Scene'
 
 /**
  * Full-screen walk after each scoring answer: the whole trail in view, the walker strides to his
@@ -15,6 +15,7 @@ export function WalkOverlay({
   goal,
   outcome,
   spots,
+  shine,
   onDone,
 }: {
   world: WorldInfo
@@ -24,6 +25,8 @@ export function WalkOverlay({
   outcome: Outcome
   /** The "?" squares of the world, and whether each was already met. */
   spots: ReadonlyArray<{ at: number; used: boolean }>
+  /** The trail shines gold or diamond while a card is in hand. */
+  shine?: Shine
   onDone: () => void
 }) {
   const [points, setPoints] = useState(from)
@@ -80,6 +83,7 @@ export function WalkOverlay({
         target={goal}
         msPer100={3000 * (500 / goal)}
         spots={spots}
+        shine={shine}
         label={`Il sentiero: ${shownTo} punti su ${goal}`}
         onArrive={() => setArrived(true)}
       />

@@ -5045,7 +5045,7 @@ button {
   align-items: center;
   gap: 64px;
   padding: 0 24px;
-  animation: credits-roll 24s linear 400ms both;
+  animation: credits-roll 48s linear 400ms both;
 }
 
 @keyframes credits-roll {
@@ -5326,24 +5326,16 @@ button {
   animation: drop-in 520ms var(--ease-out) 150ms both;
 }
 
-.trophy-popup-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+.trophy-popup-one {
+  max-width: 260px;
+  margin-top: 8px;
+  animation: trophy-drop 800ms var(--ease-out) 450ms both;
 }
 
-.trophy-popup-list .trophy {
-  max-width: 150px;
-  animation: trophy-drop 700ms var(--ease-out) calc(500ms + var(--i) * 350ms) both;
-}
-
-.trophy-popup-list .trophy-medal {
-  width: 104px;
-  height: 104px;
+.trophy-popup-one .trophy-medal {
+  width: 132px;
+  height: 132px;
+  font-size: 3.8rem;
   border-color: #1d2a44;
   box-shadow: 0 5px 0 #1d2a44, inset 0 0 0 6px var(--medal-ring), 0 0 30px rgb(255 243 176 / 0.7);
   font-size: 3rem;
@@ -5357,13 +5349,13 @@ button {
 
 .trophy-popup-name {
   font-family: var(--serif);
-  font-size: 1.35rem;
+  font-size: 1.7rem;
   line-height: 1.1;
   color: #fff3b0;
 }
 
 .trophy-popup-how {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   opacity: 0.9;
 }
 
@@ -5467,3 +5459,138 @@ button {
     animation: none;
   }
 }
+
+/* ---------- The trail with a card in hand: gold or diamond, with glints ---------- */
+
+.trail-gold {
+  --shine-1: #fff3b0;
+  --shine-2: #f2c230;
+  --shine-edge: #8a5a00;
+  --shine-done: #ffb020;
+}
+
+.trail-diamond {
+  --shine-1: #ffffff;
+  --shine-2: #9fe3ff;
+  --shine-edge: #2f6fb0;
+  --shine-done: #c08cff;
+}
+
+.trail-gold .p-trail,
+.trail-diamond .p-trail {
+  stroke: var(--shine-2);
+}
+
+.trail-gold .p-trail-edge,
+.trail-diamond .p-trail-edge {
+  stroke: var(--shine-edge);
+}
+
+.trail-gold .p-trail-dash,
+.trail-diamond .p-trail-dash {
+  stroke: var(--shine-1);
+  stroke-width: 3;
+  animation: shine-dash 1.2s linear infinite;
+}
+
+.trail-gold .p-trail-done,
+.trail-diamond .p-trail-done {
+  stroke: var(--shine-done);
+}
+
+.p-trail-shine {
+  fill: none;
+  stroke: var(--shine-2);
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px var(--shine-2));
+}
+
+.p-trail-glints {
+  fill: none;
+  stroke: var(--shine-1);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 46;
+  filter: drop-shadow(0 0 3px var(--shine-1));
+  animation: shine-glints 2.6s linear infinite;
+}
+
+@keyframes shine-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+@keyframes shine-glints {
+  0% { stroke-dashoffset: 0; opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: -92; opacity: 0.4; }
+}
+
+.track.shine-gold {
+  --shine-1: #fff3b0;
+  --shine-2: #f2c230;
+  --shine-3: #b57e00;
+}
+
+.track.shine-diamond {
+  --shine-1: #ffffff;
+  --shine-2: #7fd6f5;
+  --shine-3: #a77bff;
+}
+
+.track[class*='shine-'] .track-line {
+  height: 4px;
+  top: 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--shine-3), var(--shine-2), var(--shine-1), var(--shine-2), var(--shine-3));
+  background-size: 200% 100%;
+  opacity: 1;
+  animation: shine-sweep 2.4s linear infinite;
+}
+
+.track[class*='shine-'] .track-fill {
+  background: linear-gradient(90deg, var(--shine-3), var(--shine-2), var(--shine-1), var(--shine-2));
+  background-size: 200% 100%;
+  box-shadow: 0 0 8px var(--shine-2);
+  animation: shine-sweep 1.8s linear infinite;
+}
+
+@keyframes shine-sweep {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}
+
+.track-sparkle {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--shine-1);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 3px var(--shine-2));
+  animation: track-sparkle 3.2s linear infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+}
+
+@keyframes track-sparkle {
+  0% { left: 0; opacity: 0; transform: scale(0.4) rotate(0deg); }
+  15% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+  50% { transform: scale(0.7) rotate(90deg); }
+  85% { opacity: 1; transform: scale(1.1) rotate(135deg); }
+  100% { left: 100%; opacity: 0; transform: scale(0.4) rotate(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-trail-glints,
+  .trail-gold .p-trail-dash,
+  .trail-diamond .p-trail-dash,
+  .track[class*='shine-'] .track-line,
+  .track[class*='shine-'] .track-fill,
+  .track-sparkle {
+    animation: none;
+  }
+}
+

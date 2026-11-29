@@ -57,6 +57,9 @@ function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+/** The trail in gold (Carta Rivincita) or diamond (Carta Diamante). */
+export type Shine = 'gold' | 'diamond'
+
 export interface SceneProps {
   world: WorldId
   sky: SkyId
@@ -70,6 +73,8 @@ export interface SceneProps {
   msPer100?: number
   /** The "?" squares: at how many points, and whether each was already met. */
   spots?: ReadonlyArray<{ at: number; used: boolean }>
+  /** The trail shines while a card is in hand. */
+  shine?: Shine
   walker: WalkerKind
   label: string
   className?: string
@@ -85,6 +90,7 @@ export function Scene({
   target,
   msPer100 = 900,
   spots = [],
+  shine,
   walker,
   label,
   className,
@@ -214,7 +220,7 @@ export function Scene({
   }, [points, msPer100])
 
   return (
-    <div ref={rootRef} className={`scene sky-${sky} land-${world}${features.night ? ' is-night' : ''} ${className ?? ''}`}>
+    <div ref={rootRef} className={`scene sky-${sky} land-${world}${features.night ? ' is-night' : ''}${shine ? ` trail-${shine}` : ''} ${className ?? ''}`}>
       <div className={wobble ? `scene-wob wobble-${wobble}` : 'scene-wob'}>
         <svg ref={posterRef} viewBox={viewBox} role="img" aria-label={label} preserveAspectRatio={extra ? 'xMidYMax slice' : 'xMidYMid slice'}>
           <defs>
@@ -288,6 +294,9 @@ export function Scene({
         */}
         <svg className="scene-track" viewBox={viewBox} preserveAspectRatio={extra ? 'xMidYMax slice' : 'xMidYMid slice'} aria-hidden="true">
           <g transform={`translate(0 ${OFFSET})`}>
+            {/* While a card is in hand the trail shines (above the night veil) with glints running up it. */}
+            {shine && <path className="p-trail-shine" d={trail} />}
+            {shine && <path className="p-trail-glints" d={trail} />}
             <path ref={pathRef} className="p-trail-done" d={trail} />
             {stops.map(([x, y], n) => (
               <g key={n} transform={`translate(${x} ${y - 22})`} className={points >= stopPoints[n]! ? 'p-stop reached' : 'p-stop'}>

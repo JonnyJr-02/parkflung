@@ -16,7 +16,7 @@ export const NO_MERIT: readonly string[] = ['Jo', 'Chri', 'Ale', 'Tina', 'Sara',
 
 /**
  * How long the big title stays before the credits start rolling. With the roll (styles.css,
- * .credits-roll: 0.4 s + 24 s) and the wait for the button, the whole end lasts about 30 seconds.
+ * .credits-roll: 0.4 s + 48 s, slow) and the wait for the button, the whole end lasts about 54 seconds.
  */
 const TITLE_MS = 4000
 

@@ -452,3 +452,22 @@ describe('the thermometer', () => {
     expect(planClimb(['miss', ...ladder], 0, true, () => 0).stops).toHaveLength(1)
   })
 })
+
+describe('worlds finished before the modes were saved', () => {
+  it('count for the end of the game, in the mode their arrivals show', async () => {
+    const { backfillCleared } = await import('./store')
+    const arrival = (world: 'parcheggio' | 'tigros', outcomes: Array<'c' | 'miss'>) => ({ at: 1, score: 500, outcomes, world, arrived: true })
+    const cleared = backfillCleared(
+      { easy: ['casa', 'varigotti', 'decanter'], hardcore: [] },
+      ['parcheggio', 'tigros', 'casa', 'varigotti', 'decanter'],
+      [arrival('parcheggio', ['c', 'c']), arrival('tigros', ['c', 'c'])],
+    )
+    expect(cleared.easy).toEqual(['casa', 'varigotti', 'decanter', 'parcheggio', 'tigros'])
+    // A miss only exists in hardcore.
+    const mixed = backfillCleared({ easy: [], hardcore: [] }, ['parcheggio', 'tigros'], [arrival('parcheggio', ['miss', 'c']), arrival('tigros', ['c'])])
+    expect(mixed).toEqual({ easy: ['tigros'], hardcore: ['parcheggio'] })
+    // Worlds already known keep their mode.
+    expect(backfillCleared({ easy: [], hardcore: ['parcheggio'] }, ['parcheggio'], [arrival('parcheggio', ['c'])])).toEqual({ easy: [], hardcore: ['parcheggio'] })
+  })
+})
+

@@ -19,6 +19,8 @@ export interface GameRecord {
   world?: WorldId
   /** The arrival was reached. */
   arrived?: boolean
+  /** Played in hardcore mode; missing before 3.7.0. */
+  hardcore?: boolean
 }
 
 /** One answered question of the game in progress, small enough to keep in storage. */
@@ -134,15 +136,38 @@ function read(): SavedState {
       reached: Array.isArray(data.reached) ? data.reached.filter(isWorldId) : [],
       playing,
       trophies: readTrophies(data.trophies),
-      cleared: {
-        easy: Array.isArray(data.cleared?.easy) ? data.cleared.easy.filter(isWorldId) : [],
-        hardcore: Array.isArray(data.cleared?.hardcore) ? data.cleared.hardcore.filter(isWorldId) : [],
-      },
+      cleared: backfillCleared(
+        {
+          easy: Array.isArray(data.cleared?.easy) ? data.cleared.easy.filter(isWorldId) : [],
+          hardcore: Array.isArray(data.cleared?.hardcore) ? data.cleared.hardcore.filter(isWorldId) : [],
+        },
+        Array.isArray(data.reached) ? data.reached.filter(isWorldId) : [],
+        Array.isArray(data.games) ? data.games : [],
+      ),
       trophyTour: data.trophyTour === true,
     }
   } catch {
     return EMPTY
   }
+}
+
+/**
+ * Worlds reached before 3.3.0 were never saved with their mode, so they were missing from the end
+ * of the game trophies. Each one is given the mode of its arrivals: hardcore when one of them has a
+ * «morto di CACCA ADDOSSO !» (it only exists in hardcore), easy otherwise (the default mode).
+ */
+export function backfillCleared(cleared: Cleared, reached: readonly WorldId[], games: readonly GameRecord[]): Cleared {
+  const known = new Set([...cleared.easy, ...cleared.hardcore])
+  const easy = [...cleared.easy]
+  const hardcore = [...cleared.hardcore]
+  for (const world of reached) {
+    if (known.has(world)) continue
+    const arrivals = games.filter((game) => game.world === world && game.arrived)
+    const wasHardcore = arrivals.some((game) => game.hardcore === true || (Array.isArray(game.outcomes) && game.outcomes.includes('miss')))
+    if (wasHardcore) hardcore.push(world)
+    else easy.push(world)
+  }
+  return { easy, hardcore }
 }
 
 function readTrophies(value: unknown): Record<string, number> {

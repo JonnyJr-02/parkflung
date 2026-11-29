@@ -5,6 +5,7 @@ import { markSeen } from '../game/store'
 import { cardLabel, rulesFor, type Met, type Prize } from '../game/surprise'
 import { ladderFor, stepOf, stopsFor, SWAPS, TIER_INFO, type Outcome } from '../game/tiers'
 import type { WorldInfo } from '../game/worlds'
+import type { Shine } from './Scene'
 import { Farflung } from './Farflung'
 import { RarityMeter } from './RarityMeter'
 import { StepDone } from './StepDone'
@@ -46,12 +47,23 @@ type Phase =
   | { kind: 'reveal' }
 
 /** A thin trail along the top: where the walker is, the four stops and the "?" squares. */
-function Track({ score, goal, spots }: { score: number; goal: number; spots: ReadonlyArray<{ at: number; used: boolean }> }) {
+function Track({
+  score,
+  goal,
+  spots,
+  shine,
+}: {
+  score: number
+  goal: number
+  spots: ReadonlyArray<{ at: number; used: boolean }>
+  shine?: Shine
+}) {
   const at = Math.min(1, score / goal)
   return (
-    <div className="track" aria-hidden="true">
+    <div className={shine ? `track shine-${shine}` : 'track'} aria-hidden="true">
       <span className="track-line" />
       <span className="track-fill" style={{ transform: `scaleX(${at})` }} />
+      {shine && [0, 1, 2, 3].map((n) => <span key={n} className="track-sparkle" style={{ '--i': n } as CSSProperties} />)}
       {stopsFor(goal).map((stop) => (
         <span key={stop} className={score >= stop ? 'track-stop reached' : 'track-stop'} style={{ left: `${(stop / goal) * 100}%` }} />
       ))}
@@ -156,6 +168,8 @@ export function Game({
   const last = results[results.length - 1]
   const rules = rulesFor(world.target, met, hardcore)
   const { goal, limit, card, diamond } = rules
+  // The trail shines with the card in hand: gold for the Carta Rivincita, diamond for the Carta Diamante.
+  const shine: Shine | undefined = diamond ? 'diamond' : card ? 'gold' : undefined
   const ladder = ladderFor(hardcore)
   const arrived = score >= goal
   /** The game is over after this answer: the arrival is reached or that was the last question. */
@@ -350,7 +364,7 @@ export function Game({
         </p>
       </header>
 
-      <Track score={score} goal={goal} spots={spots} />
+      <Track score={score} goal={goal} spots={spots} shine={shine} />
       {(card || diamond) && (
         <p className="card-badges">
           {card && (
@@ -481,6 +495,7 @@ export function Game({
           goal={goal}
           outcome={phase.outcome}
           spots={spots}
+          shine={shine}
           // A step reached on the way gets its own show; the arrival comes after the recap.
           onDone={() => afterWalk(phase.from)}
         />

@@ -73,18 +73,22 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   con i fuochi d'artificio, poi scorrono i titoli di coda con una canzoncina tutta loro (Creato
   da, Ideato da, Graphic design, Music design: Claude; Assolutamente nessun merito: Jo, Chri, Ale,
   Tina, Sara, Roma, Colo, Vale, Nico). Non si possono saltare: il pulsante per tornare all'inizio
-  arriva solo alla fine, dopo «Fine»: in tutto circa 30 secondi. In sviluppo `?titoli` li mostra subito.
+  arriva solo alla fine, dopo «Fine»: i titoli scorrono lenti, in tutto quasi un minuto. In sviluppo `?titoli` li mostra subito.
 - **Telefoni alti:** nel cammino a tutto schermo la scena si allunga invece di tagliarsi ai lati: il
   cielo resta alto come sempre e sale, la terra e il sentiero si allungano fino in fondo allo schermo
   (le curve diventano più alte), alberi, lampioni, partenza e traguardo restano della loro misura e si
   spostano con il terreno. Nella Home i pulsanti dei mondi restano sempre in fondo allo schermo.
+- **Carte:** con la Carta Rivincita il percorso (la linea in alto e il sentiero del cammino) diventa
+  d'oro, con luccichii che lo percorrono; con la Carta Diamante diventa color diamante.
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
 - **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 27 trofei. Ogni mondo ha il suo trofeo appena
   se ne raggiunge il traguardo, con o senza timer (quelli già raggiunti lo ricevono subito). «Gioco finito» e «Gioco finito
   hardcore» chiedono il traguardo di tutti e 5 i mondi nella stessa modalità; per ogni mondo anche un trofeo per
   ogni timer (15 s diamante, 30 s oro, 45 s argento, 60 s bronzo), in facile o hardcore. Conta il timer
-  con cui è iniziata la partita. I trofei appena vinti compaiono in un pop-up a tutto schermo, subito dopo l'arrivo e prima del riepilogo. La prima volta dopo l'aggiornamento la Home si oscura e una freccia indica
+  con cui è iniziata la partita. I trofei appena vinti compaiono a tutto schermo, uno alla volta con la sua animazione, subito dopo
+  l'arrivo e prima del riepilogo. I mondi finiti prima della 3.3.0 (quando la modalità non si salvava)
+  contano in hardcore se hanno un «morto di CACCA ADDOSSO !», altrimenti in facile. La prima volta dopo l'aggiornamento la Home si oscura e una freccia indica
   il pulsante: si continua solo toccandolo.
 - **Nuove domande:** Impostazioni → «Carica domande da file» (JSON o testo, c'è un file di esempio).
 

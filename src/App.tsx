@@ -112,9 +112,16 @@ export function App() {
     playTune(tune)
   }, [tune])
 
-  // The worlds already reached before their own trophy existed: it is theirs, without a pop-up.
+  // Trophies earned before they could be given: each world already reached, and the end of the
+  // game in a mode whose five worlds are all done (some of them before the modes were saved).
   useEffect(() => {
-    winTrophies(getState().reached.map((world) => `${world}-completato`))
+    const { reached, cleared } = getState()
+    const done = (list: readonly WorldId[]) => WORLDS.every((world) => list.includes(world.id))
+    winTrophies([
+      ...reached.map((world) => `${world}-completato`),
+      ...(done(cleared.easy) ? ['fine-facile'] : []),
+      ...(done(cleared.hardcore) ? ['fine-hardcore'] : []),
+    ])
   }, [])
 
   // Hardcore mode turns the whole game red.
@@ -225,6 +232,7 @@ export function App() {
       questions: results.length,
       world,
       arrived,
+      hardcore,
     })
     if (arrived) markReached(world)
     // The trophies this arrival wins, shown on the arrival screen.

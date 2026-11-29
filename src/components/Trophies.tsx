@@ -151,11 +151,27 @@ export function TrophyTour({ target }: { target: RefObject<HTMLElement | null> }
 }
 
 /**
- * Full screen, right after the arrival and before the summary, when the game won trophies: the
- * medals drop in one by one with confetti, then the button to go on.
+ * Full screen, right after the arrival and before the summary, when the game won trophies: one
+ * trophy at a time, each with its own show (the medal drops in, confetti, a chime), then the next.
  */
 export function TrophyPopup({ ids, onDone }: { ids: string[]; onDone: () => void }) {
   const trophies = ids.map(trophyInfo).filter((trophy): trophy is Trophy => !!trophy)
+  const [index, setIndex] = useState(0)
+  const trophy = trophies[index]
+  if (!trophy) return null
+  const last = index >= trophies.length - 1
+  return (
+    <OneTrophy
+      key={trophy.id}
+      trophy={trophy}
+      count={trophies.length > 1 ? `${index + 1} di ${trophies.length}` : undefined}
+      button={last ? 'Vedi il riepilogo' : 'Prossimo trofeo'}
+      onNext={() => (last ? onDone() : setIndex(index + 1))}
+    />
+  )
+}
+
+function OneTrophy({ trophy, count, button, onNext }: { trophy: Trophy; count?: string; button: string; onNext: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const [ready, setReady] = useState(false)
@@ -173,38 +189,32 @@ export function TrophyPopup({ ids, onDone }: { ids: string[]; onDone: () => void
     } catch {
       // Vibration is a bonus.
     }
-    const timer = window.setTimeout(() => setReady(true), prefersReducedMotion() ? 0 : 1200 + trophies.length * 350)
+    const timer = window.setTimeout(() => setReady(true), prefersReducedMotion() ? 0 : 1700)
     return () => clearTimeout(timer)
-  }, [trophies.length])
+  }, [])
 
   useEffect(() => {
     if (ready) buttonRef.current?.focus({ preventScroll: true })
   }, [ready])
 
-  const title = trophies.length === 1 ? 'Trofeo sbloccato!' : `${trophies.length} trofei sbloccati!`
   return (
-    <div className="trophy-popup" role="dialog" aria-modal="true" aria-label={`${title} ${trophies.map((trophy) => trophy.name).join(', ')}`}>
+    <div className="trophy-popup" role="dialog" aria-modal="true" aria-label={`Trofeo sbloccato: ${trophy.name}. ${trophy.how}`}>
       <div className="finale-rays" aria-hidden="true" />
       <canvas ref={canvasRef} className="finale-canvas" aria-hidden="true" />
       <div className="trophy-popup-center">
-        <p className="finale-kicker">Nuovo nella bacheca</p>
-        <h1 className="trophy-popup-title">{title}</h1>
-        <ul className="trophy-popup-list">
-          {trophies.map((trophy, index) => (
-            <li key={trophy.id} className={`trophy won metal-${trophy.metal}`} style={{ '--i': index } as CSSProperties}>
-              <span className="trophy-medal" aria-hidden="true">
-                <span className="trophy-icon">{trophy.icon}</span>
-              </span>
-              <span className="trophy-popup-name">{trophy.name}</span>
-              <span className="trophy-popup-how">{trophy.how}</span>
-            </li>
-          ))}
-        </ul>
+        <p className="finale-kicker">{count ? `Nuovo nella bacheca · ${count}` : 'Nuovo nella bacheca'}</p>
+        <h1 className="trophy-popup-title">Trofeo sbloccato!</h1>
+        <div className={`trophy won metal-${trophy.metal} trophy-popup-one`} style={{ '--i': 0 } as CSSProperties}>
+          <span className="trophy-medal" aria-hidden="true">
+            <span className="trophy-icon">{trophy.icon}</span>
+          </span>
+          <span className="trophy-popup-name">{trophy.name}</span>
+          <span className="trophy-popup-how">{trophy.how}</span>
+        </div>
       </div>
-      <button ref={buttonRef} type="button" className={ready ? 'finale-button show' : 'finale-button'} onClick={onDone} tabIndex={ready ? 0 : -1}>
-        Vedi il riepilogo
+      <button ref={buttonRef} type="button" className={ready ? 'finale-button show' : 'finale-button'} onClick={onNext} tabIndex={ready ? 0 : -1}>
+        {button}
       </button>
     </div>
   )
 }
-
