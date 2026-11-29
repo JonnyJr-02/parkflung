@@ -74,7 +74,7 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   da, Ideato da, Graphic design, Music design: Claude; Assolutamente nessun merito: Jo, Chri, Ale,
   Tina, Sara, Roma, Colo, Vale, Nico, ognuno con la sua foto a polaroid sotto il nome). Non si possono saltare: il pulsante per tornare all'inizio
   arriva solo alla fine, dopo «Fine»: i titoli scorrono lenti (39 pixel al secondo: con le foto circa un minuto e mezzo). In sviluppo
-   li mostra fermi, tutti insieme. In sviluppo `?titoli` li mostra subito.
+  `?titoli` li mostra subito, `?titoli&ferma` fermi e tutti insieme.
 - **Telefoni alti:** nel cammino a tutto schermo la scena si allunga invece di tagliarsi ai lati: il
   cielo resta alto come sempre e sale, la terra e il sentiero si allungano fino in fondo allo schermo
   (le curve diventano più alte), alberi, lampioni, partenza e traguardo restano della loro misura e si
