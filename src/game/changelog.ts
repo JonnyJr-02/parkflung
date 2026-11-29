@@ -11,6 +11,18 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.10',
+    title: 'Ora ci sono 1600 domande',
+    changes: [
+      'Ora ci sono 1600 domande: 84 nuove.',
+      'Musica: Måneskin, Mengoni, Ultimo, Sfera Ebbasta, Pinguini Tattici Nucleari, Sanremo 2024-2025, Coldplay, Taylor Swift, Eminem e altri.',
+      'Serie e cartoni: Breaking Bad, The Office, Mare Fuori, Gomorra, Boris, Squid Game, Naruto, One Piece, Sailor Moon, Winx e altri.',
+      'La serata: amari, giochi alcolici, shot, bibite, giochi da bar e catene di supermercati.',
+      'Bandiere e confini: mezzaluna, sole o armi sulla bandiera, Stati con un solo vicino, attraversati dall\'Equatore o dal Danubio, che hanno cambiato nome.',
+      'E poi i campioni del mondo 2006 e d\'Europa 2021, la Riviera di Ponente, i laghi, le discoteche, il Monopoly e altro.',
+    ],
+  },
+  {
     version: '3.9',
     title: 'Un correttore più giusto',
     changes: [
