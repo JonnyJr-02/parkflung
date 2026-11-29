@@ -5631,3 +5631,90 @@ button {
   }
 }
 
+/* ---------- The notes after an update: the last five versions, newest first ---------- */
+
+.notes-backdrop {
+  z-index: 70;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.update.notes {
+  max-width: 420px;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  align-items: stretch;
+  text-align: left;
+}
+
+.notes .update-kicker,
+.notes .update-title {
+  text-align: center;
+}
+
+.notes-list {
+  flex: 1;
+  min-height: 0;
+  margin: 4px 0 8px;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notes-release {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.notes-release:first-child {
+  border-top: 0;
+}
+
+.notes-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+
+.notes-version {
+  flex: none;
+  padding: 2px 8px;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--line);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.notes-release.latest .notes-version {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.notes-new {
+  margin-left: auto;
+  color: var(--primary);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.notes-changes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.notes-changes li + li {
+  margin-top: 4px;
+}
+
+.notes-release.latest .notes-changes {
+  color: var(--ink);
+}
+

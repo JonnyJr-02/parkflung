@@ -105,15 +105,51 @@ function allowedTypos(length: number): number {
 export type MatchResult =
   /** Same answer, give or take accents, articles, spaces and singular/plural: accept at once. */
   | { kind: 'exact'; answer: Answer }
-  /** Close enough to ask "did you mean…?" before sending. */
+  /** Close enough to ask "did you mean…?" before sending: a typo, or the answer plus extra words. */
   | { kind: 'suggest'; answer: Answer }
+  /**
+   * Too vague: only words of the question or words many answers share ("aeroporto"), or a part of
+   * an answer without its name ("Roma" for "aeroporto di Roma Fiumicino"). Nothing is shown or
+   * scored: the player is asked to say which one.
+   */
+  | { kind: 'vague' }
   | { kind: 'miss' }
 
 function isSubset(small: string[], big: string[]): boolean {
   return small.length > 0 && small.length < big.length && small.every((token) => big.includes(token))
 }
 
-export function matchAnswer(input: string, answers: readonly Answer[]): MatchResult {
+/**
+ * The words that say nothing on their own in this question: the words of the question itself
+ * ("aeroporto" in «Un aeroporto italiano») and the words two or more answers share ("Roma" in
+ * «aeroporto di Roma Fiumicino» and «Roma Ciampino»). As stems, like the answers' words.
+ */
+export function genericWords(prompt: string, answers: readonly Answer[]): Set<string> {
+  const generic = new Set(makeKey(prompt).words)
+  const seen = new Map<string, number>()
+  for (const answer of answers) {
+    const words = new Set(answer.keys.flatMap((key) => key.words))
+    for (const word of words) seen.set(word, (seen.get(word) ?? 0) + 1)
+  }
+  for (const [word, count] of seen) if (count >= 2) generic.add(word)
+  return generic
+}
+
+/**
+ * Whether the typed words are enough for this answer, without adding a word the player did not
+ * write: they must hold a word of the answer that is not generic, and either its name (the last
+ * word: "Fiumicino", "Montalbano") or everything else but generic words. "Roma" is not enough for
+ * «aeroporto di Roma Fiumicino»; "Fiumicino" is.
+ */
+function enough(key: AnswerKey, covered: readonly string[], generic: Set<string>): boolean {
+  const own = covered.filter((word) => key.words.includes(word))
+  if (!own.some((word) => !generic.has(word))) return false
+  const name = key.words[key.words.length - 1]!
+  if (own.includes(name)) return true
+  return key.words.every((word) => own.includes(word) || generic.has(word))
+}
+
+export function matchAnswer(input: string, answers: readonly Answer[], prompt = ''): MatchResult {
   const typed = makeKey(input)
   if (!typed.squashed) return { kind: 'miss' }
 
@@ -130,26 +166,33 @@ export function matchAnswer(input: string, answers: readonly Answer[]): MatchRes
   if (sameWords.length === 1) return { kind: 'exact', answer: sameWords[0]! }
   if (sameWords.length > 1) return { kind: 'suggest', answer: sameWords[0]! }
 
-  // A part of the answer ("Vinci" for "Leonardo da Vinci") or the answer plus extra words. A part of
-  // one answer only counts at once when it holds the name, that is the last word ("Montalbano" for
-  // "Il commissario Montalbano"); otherwise we ask, as for extra words ("Alberto Angela" is not
-  // "Piero Angela/Angela"). Whole words come before typos: "torre" is a part of "Torre Eiffel" more
-  // than a typo of "torta".
-  let partial: { answer: Answer; gap: number } | undefined
-  const found = new Set<Answer>()
-  let sure = false
+  const generic = genericWords(prompt, answers)
+  // Only words of the question or words many answers share: say which one, give nothing away.
+  if (typed.words.every((word) => generic.has(word))) return { kind: 'vague' }
+  let vague = false
+
+  // A part of the answer ("Vinci" for "Leonardo da Vinci") counts only when it is enough on its own
+  // (see `enough`), and only for one answer: never a word the player did not write. The answer plus
+  // extra words ("torta della nonna" for "torta") is asked. Whole words come before typos: "torre"
+  // is a part of "Torre Eiffel" more than a typo of "torta".
+  const parts = new Set<Answer>()
+  let extra: { answer: Answer; gap: number } | undefined
   for (const answer of answers) {
     for (const key of answer.keys) {
       const typedInside = isSubset(typed.stems, key.stems) && typed.stemmed.length >= 4
       const keyInside = isSubset(key.stems, typed.stems) && key.stemmed.length >= 4
-      if (!typedInside && !keyInside) continue
-      found.add(answer)
-      if (typedInside && typed.stems.includes(key.words[key.words.length - 1]!)) sure = true
-      const gap = Math.abs(key.squashed.length - typed.squashed.length)
-      if (!partial || gap < partial.gap) partial = { answer, gap }
+      if (typedInside) {
+        if (enough(key, typed.stems, generic)) parts.add(answer)
+        else vague = true
+      } else if (keyInside) {
+        const gap = Math.abs(key.squashed.length - typed.squashed.length)
+        if (!extra || gap < extra.gap) extra = { answer, gap }
+      }
     }
   }
-  if (partial) return { kind: found.size === 1 && sure ? 'exact' : 'suggest', answer: partial.answer }
+  if (parts.size === 1) return { kind: 'exact', answer: [...parts][0]! }
+  if (parts.size > 1) return { kind: 'vague' }
+  if (extra) return { kind: 'suggest', answer: extra.answer }
 
   let best: { answer: Answer; distance: number } | undefined
   for (const answer of answers) {
@@ -165,25 +208,33 @@ export function matchAnswer(input: string, answers: readonly Answer[]): MatchRes
   }
   if (best) return { kind: 'suggest', answer: best.answer }
 
-  // The words of the answer with a typo: "montalbamo" for "Il commissario Montalbano".
+  // The words of the answer with a typo: "montalbamo" for "Il commissario Montalbano". The same
+  // rule as above: the typed words, once corrected, must be enough for the answer on their own.
   const typedWords = typed.words.filter((word) => word.length >= 4)
   let close: { answer: Answer; typos: number } | undefined
   if (typedWords.length > 0) {
     for (const answer of answers) {
       for (const key of answer.keys) {
         let typos = 0
+        const covered: string[] = []
         const all = typedWords.every((word) => {
           const best = Math.min(...key.words.map((other) => editDistance(word, other)))
           const other = key.words.find((candidate) => editDistance(word, candidate) === best) ?? ''
           if (best > allowedTypos(Math.max(word.length, other.length))) return false
           typos += best
+          covered.push(other)
           return true
         })
-        if (all && (!close || typos < close.typos)) close = { answer, typos }
+        if (!all) continue
+        if (!enough(key, covered, generic)) {
+          vague = true
+          continue
+        }
+        if (!close || typos < close.typos) close = { answer, typos }
       }
     }
   }
   if (close) return { kind: 'suggest', answer: close.answer }
 
-  return { kind: 'miss' }
+  return vague ? { kind: 'vague' } : { kind: 'miss' }
 }

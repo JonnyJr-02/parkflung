@@ -153,6 +153,8 @@ export function Game({
   const [firstTry, setFirstTry] = useState<Result | undefined>(undefined)
   /** Without hardcore: the last answer typed that is not on the list. */
   const [notFound, setNotFound] = useState<string | null>(null)
+  /** The answer typed was too vague ("aeroporto"): say so, nothing is scored, try again. */
+  const [vague, setVague] = useState<string | null>(null)
   /** Questions swapped for another in this game: they do not come back. */
   const [swapped, setSwapped] = useState<Question[]>(start.swapped)
   // Picked up at a "?" square not met yet (left during the wheel): it comes first.
@@ -278,7 +280,15 @@ export function Game({
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!typed.trim()) return
-    const match = matchAnswer(typed, question.answers)
+    const match = matchAnswer(typed, question.answers, question.prompt)
+    setVague(null)
+    if (match.kind === 'vague') {
+      // Too vague in any mode: no points lost, no answer shown.
+      setNotFound(null)
+      setVague(typed.trim())
+      inputRef.current?.select()
+      return
+    }
     if (match.kind === 'exact') startSuspense(match.answer.tier, match.answer)
     else if (match.kind === 'suggest') setPhase({ kind: 'confirm', answer: match.answer })
     else if (hardcore) startSuspense('miss')
@@ -413,6 +423,11 @@ export function Game({
               {notFound && (
                 <p className="not-found" role="alert">
                   «{notFound}» non c'è tra le risposte: riprova!
+                </p>
+              )}
+              {vague && (
+                <p className="not-found" role="alert">
+                  «{vague}» è troppo generico: scrivi quale, con il suo nome. Non perdi niente, riprova!
                 </p>
               )}
               <button type="button" className="link pass" onClick={pass} disabled={phase.kind === 'confirm'}>

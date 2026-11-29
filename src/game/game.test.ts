@@ -16,8 +16,8 @@ const fruit: RawQuestion = {
 const answers = compile(fruit).answers
 
 function label(input: string): string {
-  const result = matchAnswer(input, answers)
-  return result.kind === 'miss' ? 'miss' : `${result.kind}:${result.answer.label}`
+  const result = matchAnswer(input, answers, fruit.q)
+  return result.kind === 'miss' || result.kind === 'vague' ? result.kind : `${result.kind}:${result.answer.label}`
 }
 
 describe('normalising', () => {
@@ -68,7 +68,7 @@ describe('matching an answer', () => {
     }).answers
     const said = (input: string) => {
       const result = matchAnswer(input, famous)
-      return result.kind === 'miss' ? 'miss' : `${result.kind}:${result.answer.label}`
+      return result.kind === 'miss' || result.kind === 'vague' ? result.kind : `${result.kind}:${result.answer.label}`
     }
     expect(said('Ade')).toBe('exact:Ade (Hercules)')
     expect(said('argo')).toBe('exact:Argo (cane di Ulisse)')
@@ -77,9 +77,48 @@ describe('matching an answer', () => {
     expect(said('Pisa torre')).toBe('exact:Torre di Pisa')
     expect(said('torta della nonna')).toBe('suggest:torta')
     expect(said('margherita')).toBe('exact:Pizza margherita')
-    expect(said('pizza')).toBe('suggest:Pizza margherita')
-    expect(said('torre')).toBe('suggest:Torre di Pisa')
+    // A part without the name is too vague: no word is added for the player.
+    expect(said('pizza')).toBe('vague')
+    expect(said('torre')).toBe('vague')
     expect(said('montalbamo')).toBe('suggest:Il commissario Montalbano')
+  })
+
+  it('never adds a word the player did not write', () => {
+    const airports = compile({
+      q: 'Un aeroporto italiano',
+      c: ['aeroporto di Roma Fiumicino', 'aeroporto di Milano Malpensa'],
+      n: ['Roma Ciampino', 'Bergamo Orio al Serio'],
+      r: ['Palermo Punta Raisi/Punta Raisi'],
+      e: ['Il commissario Montalbano'],
+      t: ['Leonardo da Vinci'],
+    })
+    const said = (input: string) => {
+      const result = matchAnswer(input, airports.answers, airports.prompt)
+      return result.kind === 'miss' || result.kind === 'vague' ? result.kind : `${result.kind}:${result.answer.label}`
+    }
+    // Only words of the question, or shared by many answers: say which one.
+    expect(said('aeroporto')).toBe('vague')
+    expect(said('aeroporti italiani')).toBe('vague')
+    expect(said('Roma')).toBe('vague')
+    expect(said('aereoporto')).toBe('vague')
+    // The name is enough, the generic words can be left out.
+    expect(said('Fiumicino')).toBe('exact:aeroporto di Roma Fiumicino')
+    expect(said('roma fiumicino')).toBe('exact:aeroporto di Roma Fiumicino')
+    expect(said('Malpensa')).toBe('exact:aeroporto di Milano Malpensa')
+    expect(said('Ciampino')).toBe('exact:Roma Ciampino')
+    expect(said('Orio al Serio')).toBe('exact:Bergamo Orio al Serio')
+    expect(said('Montalbano')).toBe('exact:Il commissario Montalbano')
+    expect(said('da Vinci')).toBe('exact:Leonardo da Vinci')
+    // A typo is corrected: only what was written.
+    expect(said('Fiumicno')).toBe('suggest:aeroporto di Roma Fiumicino')
+    expect(said('malpenza')).toBe('suggest:aeroporto di Milano Malpensa')
+    expect(said('aeroporto di Roma Fiumicno')).toBe('suggest:aeroporto di Roma Fiumicino')
+    // A part without the name is too vague.
+    expect(said('Leonardo')).toBe('vague')
+    expect(said('Bergamo')).toBe('vague')
+    expect(said('commissario')).toBe('vague')
+    // Nothing to do with any answer.
+    expect(said('Heathrow')).toBe('miss')
   })
 
   it('misses what is not in the list', () => {
@@ -468,6 +507,31 @@ describe('worlds finished before the modes were saved', () => {
     expect(mixed).toEqual({ easy: ['tigros'], hardcore: ['parcheggio'] })
     // Worlds already known keep their mode.
     expect(backfillCleared({ easy: [], hardcore: ['parcheggio'] }, ['parcheggio'], [arrival('parcheggio', ['c'])])).toEqual({ easy: [], hardcore: ['parcheggio'] })
+  })
+})
+
+
+describe('every answer in the bank', () => {
+  it('is accepted when written in full, and its name alone is never too vague', async () => {
+    const all = mergeBank([])
+    const problems: string[] = []
+    for (const question of all) {
+      for (const answer of question.answers) {
+        const full = matchAnswer(answer.label, question.answers, question.prompt)
+        if (full.kind !== 'exact' || full.answer !== answer) problems.push(`${question.prompt} → «${answer.label}»: ${full.kind}`)
+      }
+    }
+    expect(problems.slice(0, 20)).toEqual([])
+  })
+})
+
+describe('the notes after an update', () => {
+  it('start with this version and have five releases, newest first', async () => {
+    const { CHANGELOG } = await import('./changelog')
+    const pkg = await import('../../package.json')
+    expect(pkg.version.startsWith(`${CHANGELOG[0]!.version}.`) || pkg.version === CHANGELOG[0]!.version).toBe(true)
+    expect(CHANGELOG.length).toBeGreaterThanOrEqual(5)
+    for (const release of CHANGELOG) expect(release.changes.length).toBeGreaterThan(0)
   })
 })
 

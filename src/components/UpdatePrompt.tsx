@@ -1,10 +1,74 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { CHANGELOG } from '../game/changelog'
+import { getState } from '../game/store'
 
 const CHECK_EVERY_MS = 30 * 60 * 1000
 /** How long the loading bar fills before the new version takes over. */
 const LOADING_MS = 1800
 const UPDATED_KEY = 'parkflung:updated'
+/** The version whose notes were last shown. */
+const NOTES_KEY = 'parkflung:notes'
+
+/**
+ * Whether to show the notes of this version: once after each update, to whoever had already
+ * played (someone opening the game for the first time gets no list of changes).
+ */
+function notesDue(): boolean {
+  try {
+    const seen = localStorage.getItem(NOTES_KEY)
+    if (seen === __APP_VERSION__) return false
+    const { games, reached, seen: played } = getState()
+    const playedBefore = games.length > 0 || reached.length > 0 || Object.keys(played).length > 0
+    if (!playedBefore && seen === null) {
+      localStorage.setItem(NOTES_KEY, __APP_VERSION__)
+      return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** After an update: what changed in the last five versions, newest first. */
+function PatchNotes({ onClose }: { onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true })
+    // Start from the newest version, at the top of the list.
+    if (listRef.current) listRef.current.scrollTop = 0
+  }, [])
+  return (
+    <div className="update-backdrop notes-backdrop">
+      <div className="update notes" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+        <p className="update-kicker">Versione {__APP_VERSION__}</p>
+        <h2 id="notes-title" className="update-title">
+          Le novità
+        </h2>
+        <ol ref={listRef} className="notes-list">
+          {CHANGELOG.slice(0, 5).map((release, index) => (
+            <li key={release.version} className={index === 0 ? 'notes-release latest' : 'notes-release'}>
+              <p className="notes-head">
+                <span className="notes-version">{release.version}</span>
+                {release.title}
+                {index === 0 && <span className="notes-new">nuovo</span>}
+              </p>
+              <ul className="notes-changes">
+                {release.changes.map((change) => (
+                  <li key={change}>{change}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+        <button ref={closeRef} type="button" className="btn" onClick={onClose}>
+          Fantastico, giochiamo
+        </button>
+      </div>
+    </div>
+  )
+}
 
 /**
  * A popup in the middle of the screen when a new version has been downloaded. "Aggiorna" fills a
@@ -14,6 +78,7 @@ const UPDATED_KEY = 'parkflung:updated'
 export function UpdatePrompt() {
   const [updating, setUpdating] = useState(false)
   const [justUpdated, setJustUpdated] = useState(false)
+  const [notes, setNotes] = useState(notesDue)
   const updateRef = useRef<HTMLButtonElement>(null)
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -102,7 +167,19 @@ export function UpdatePrompt() {
           </div>
         </div>
       )}
-      {justUpdated && (
+      {notes && (
+        <PatchNotes
+          onClose={() => {
+            try {
+              localStorage.setItem(NOTES_KEY, __APP_VERSION__)
+            } catch {
+              // Then the notes come back next time: no harm.
+            }
+            setNotes(false)
+          }}
+        />
+      )}
+      {justUpdated && !notes && (
         <p className="update-toast" role="status">
           Aggiornata alla versione {__APP_VERSION__}
         </p>

@@ -81,6 +81,12 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   spostano con il terreno. Nella Home i pulsanti dei mondi restano sempre in fondo allo schermo.
 - **Carte:** con la Carta Rivincita il percorso (la linea in alto e il sentiero del cammino) diventa
   d'oro, con luccichii che lo percorrono; con la Carta Diamante diventa color diamante.
+- **Correttore:** corregge gli errori di battitura e accetta una risposta senza le parole poco importanti,
+  ma non aggiunge mai un nome che non hai scritto. Le parole della domanda e quelle che compaiono in più
+  risposte non bastano da sole: «aeroporto» o «Roma» non valgono «aeroporto di Roma Fiumicino», il nome
+  («Fiumicino») sì. Una risposta troppo generica non costa niente: il gioco lo dice e si riprova.
+- **Note dell'aggiornamento:** dopo ogni aggiornamento un pop-up elenca le novità delle ultime 5 versioni,
+  dalla più recente (src/game/changelog.ts, senza niente sulla fine del gioco per non rovinarla).
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
 - **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 27 trofei. Ogni mondo ha il suo trofeo appena
