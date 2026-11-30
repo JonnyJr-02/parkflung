@@ -5718,3 +5718,11 @@ button {
   color: var(--ink);
 }
 
+/* The summary's buttons, above the list of answers. */
+.summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+

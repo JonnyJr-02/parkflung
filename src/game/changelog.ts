@@ -11,6 +11,11 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.11',
+    title: 'Riepilogo più comodo',
+    changes: ['Nel riepilogo di fine partita i pulsanti «Nuova partita» e «Torna all\'inizio» sono in alto, prima dell\'elenco delle risposte.'],
+  },
+  {
     version: '3.10',
     title: 'Ora ci sono 1600 domande',
     changes: [

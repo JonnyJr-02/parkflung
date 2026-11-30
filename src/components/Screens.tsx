@@ -369,26 +369,29 @@ export function Summary({
             ? `${info.arrival.title.replace(/!$/, '')} in ${results.length} ${results.length === 1 ? 'domanda' : 'domande'}!`
             : `Domande finite: ti sei fermato allo step ${step.icon} ${step.name}, a ${target - score} punti ${info.arrival.to}.`}
         </h1>
+        {/* The buttons first, then the list of every answer, which can be long. */}
+        <div className="summary-actions">
+          {onEnd ? (
+            <button type="button" className="btn" onClick={onEnd}>
+              Continua
+            </button>
+          ) : (
+            <>
+              <button type="button" className="btn" onClick={onAgain}>
+                Nuova partita
+              </button>
+              <button type="button" className="btn ghost" onClick={onHome}>
+                Torna all'inizio
+              </button>
+            </>
+          )}
+        </div>
         <p className="note">Sotto ogni domanda puoi aprire tutte le sue risposte possibili, fascia per fascia.</p>
         <ol className="results">
           {results.map((result, index) => (
             <ResultCard key={`${result.question.id}-${index}`} result={result} number={index + 1} hardcore={hardcore} />
           ))}
         </ol>
-        {onEnd ? (
-          <button type="button" className="btn" onClick={onEnd}>
-            Continua
-          </button>
-        ) : (
-          <>
-            <button type="button" className="btn" onClick={onAgain}>
-              Nuova partita
-            </button>
-            <button type="button" className="btn ghost" onClick={onHome}>
-              Torna all'inizio
-            </button>
-          </>
-        )}
       </div>
     </main>
   )
