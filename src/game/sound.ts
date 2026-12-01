@@ -464,6 +464,26 @@ export const TUNES: Record<TuneId, Tune> = {
     bass: { type: 'triangle', gain: 0.24 },
     hat: 0.05,
   },
+  // Halloween: the opening of Bach's Toccata and Fugue in D minor (organ, chills), then an arpeggio.
+  halloween: {
+    bpm: 72,
+    beatsPerBar: 4,
+    melody: [
+      [81, 0.5], [79, 0.25], [81, 1.25], [0, 2],
+      [79, 0.25], [77, 0.25], [76, 0.25], [74, 0.25], [73, 1], [74, 2],
+      [69, 0.5], [67, 0.25], [69, 1.25], [0, 2],
+      [64, 1], [65, 1], [61, 1], [62, 1],
+      [57, 0.5], [55, 0.25], [57, 1.25], [0, 2],
+      [55, 0.25], [53, 0.25], [52, 0.25], [50, 0.25], [49, 1], [50, 2],
+      [74, 1], [77, 1], [81, 1], [86, 1],
+      [85, 2], [86, 2],
+    ],
+    roots: [38, 45, 38, 45, 38, 45, 38, 45],
+    bassBeats: [0, 2],
+    lead: { type: 'square', gain: 0.055, cutoff: 1800, length: 0.95 },
+    bass: { type: 'sawtooth', gain: 0.1, cutoff: 600 },
+    hat: 0,
+  },
   // The credits: a slow, warm goodbye song in F, long notes, a little nostalgic.
   credits: {
     bpm: 72,

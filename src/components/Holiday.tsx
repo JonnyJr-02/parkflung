@@ -10,6 +10,7 @@ const FALLING: Record<HolidayId, string[]> = {
   carnevale: ['', '', ''],
   pasqua: ['', '', ''],
   ferragosto: ['', '', ''],
+  halloween: ['🦇', '🍂', '🍬'],
 }
 
 /**
@@ -143,6 +144,41 @@ function BannerPlane() {
   )
 }
 
+/** A little flock of bats flapping their wings, and a ghost. */
+function Bats() {
+  const bats: Array<[number, number, number]> = [
+    [0, 0, 1],
+    [28, -14, 0.8],
+    [52, 6, 0.7],
+    [20, 18, 0.6],
+    [70, -8, 0.55],
+  ]
+  return (
+    <g className="hs-bats">
+      {bats.map(([x, y, s], n) => (
+        <g key={n} transform={`translate(${x} ${y}) scale(${s})`}>
+          <g className="hs-bat" style={{ animationDelay: `${n * -0.13}s` } as CSSProperties}>
+            <path d="M0 -2 Q -5 -9 -14 -7 Q -10 -3 -12 2 Q -7 -1 -3 2 L 0 0 L 3 2 Q 7 -1 12 2 Q 10 -3 14 -7 Q 5 -9 0 -2 Z" />
+            <path d="M-2 -3 L -3 -6 L -1 -4 L 1 -4 L 3 -6 L 2 -3 Z" />
+          </g>
+        </g>
+      ))}
+    </g>
+  )
+}
+
+function Ghost() {
+  return (
+    <g className="hs-ghost">
+      <path className="hs-sheet" d="M-13 12 L -13 -6 C -13 -20, 13 -20, 13 -6 L 13 12 L 8.7 7 L 4.3 12 L 0 7 L -4.3 12 L -8.7 7 Z" />
+      <ellipse className="hs-ghost-eye" cx={-4.5} cy={-6} rx={2.2} ry={3} />
+      <ellipse className="hs-ghost-eye" cx={4.5} cy={-6} rx={2.2} ry={3} />
+      <ellipse className="hs-ghost-eye" cx={0} cy={2} rx={2.6} ry={3.2} />
+      <path className="hs-ghost-arm" d="M-13 0 Q -20 -2 -21 -8 M13 0 Q 20 -2 21 -8" />
+    </g>
+  )
+}
+
 /** Fireworks bursting high in the sky. */
 function Fireworks() {
   const bursts: Array<[number, number, string]> = [
@@ -204,6 +240,19 @@ export function HolidaySky({ id }: { id: HolidayId }) {
         <g className="hs-float" transform="translate(196 178)">
           <EggBalloon />
         </g>
+      )
+    case 'halloween':
+      return (
+        <>
+          <g className="hs-fly">
+            <g transform="translate(40 190)">
+              <Bats />
+            </g>
+          </g>
+          <g className="hs-float" transform="translate(190 186)">
+            <Ghost />
+          </g>
+        </>
       )
     case 'ferragosto':
       return (

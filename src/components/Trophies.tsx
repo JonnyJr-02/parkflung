@@ -91,7 +91,8 @@ export function Trophies({ onBack }: { onBack: () => void }) {
           ))}
         </ul>
         <p className="note">
-          Arriva al Decanter nei giorni di una festa (3 giorni prima e 3 dopo): Capodanno, Befana, Carnevale, Pasqua, Ferragosto e Natale.
+          Arriva al Decanter nei giorni di una festa (3 giorni prima e 3 dopo): Capodanno, Befana, Carnevale, Pasqua, Ferragosto, Halloween e
+          Natale.
           In quei giorni tutto il gioco è a tema.
         </p>
       </section>

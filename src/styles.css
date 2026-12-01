@@ -6151,3 +6151,69 @@ button {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 40 q15 -10 30 0 t30 0 t30 0 t30 0' fill='none' stroke='%230e8fa0' stroke-width='1.6' opacity='0.18'/%3E%3Ccircle cx='96' cy='14' r='5' fill='%23f7b51e' opacity='0.3'/%3E%3C/svg%3E"),
     linear-gradient(180deg, #fff6dd 0%, #fff1d1 45%, #e4f4f2 100%);
 }
+
+/* ----- Halloween ----- */
+
+:root[data-holiday='halloween']:not([data-theme='hardcore']) {
+  --bg: #f6e8d8;
+  --surface: #fff8f0;
+  --line: #ecd3bb;
+  --primary: #d9560f;
+  --teal: #5b2a86;
+  --mustard: #f29e1d;
+}
+
+:root[data-holiday='halloween']:not([data-theme='hardcore']) body {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg opacity='0.3'%3E%3Cellipse cx='28' cy='30' rx='11' ry='9' fill='%23e8681a'/%3E%3Cpath d='M28 21 v-5' stroke='%234f7a2b' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M23 28 l2 2 l2 -2 M29 28 l2 2 l2 -2 M23 34 q5 3 10 0' fill='none' stroke='%235a2a08' stroke-width='1.2'/%3E%3C/g%3E%3Cpath d='M88 80 Q 84 74 76 76 Q 79 79 78 83 Q 82 81 85 83 L 88 81 L 91 83 Q 94 81 98 83 Q 97 79 100 76 Q 92 74 88 80 Z' fill='%235b2a86' opacity='0.22'/%3E%3Cg fill='%23f29e1d' opacity='0.3'%3E%3Ccircle cx='92' cy='24' r='2'/%3E%3Ccircle cx='30' cy='96' r='1.6'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fbe7d3 0%, #f6e8d8 45%, #ece0f0 100%);
+}
+
+.holiday-halloween .holiday-bit.bit-2 {
+  font-size: calc(11px * var(--s));
+}
+
+.hs-bat path {
+  fill: #2a1a3a;
+  stroke: none;
+}
+
+.hs-bat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bat-flap 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes bat-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.35); }
+}
+
+.hs-sheet {
+  fill: #fbfbff;
+  stroke: #1d2a44;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.hs-ghost-eye {
+  fill: #1d2a44;
+}
+
+.hs-ghost-arm {
+  fill: none;
+  stroke: #1d2a44;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.hs-ghost {
+  opacity: 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-bat {
+    animation: none;
+  }
+}
+

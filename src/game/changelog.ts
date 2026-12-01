@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.13',
+    title: 'Arriva Halloween',
+    changes: [
+      'Anche Halloween è una festa del gioco: dal 28 ottobre al 3 novembre pipistrelli e un fantasma nel cielo, zucche nello sfondo, foglie e caramelle che cadono, colori arancio e viola e una musica da brivido.',
+      'Un nuovo trofeo: «Decanter a Halloween» 🎃.',
+    ],
+  },
+  {
     version: '3.12',
     title: 'Le feste',
     changes: [

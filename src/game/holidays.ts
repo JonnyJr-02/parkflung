@@ -4,7 +4,7 @@
  * before it) move: they are worked out for each year.
  */
 
-export type HolidayId = 'capodanno' | 'epifania' | 'carnevale' | 'pasqua' | 'ferragosto' | 'natale'
+export type HolidayId = 'capodanno' | 'epifania' | 'carnevale' | 'pasqua' | 'ferragosto' | 'halloween' | 'natale'
 
 export interface Holiday {
   id: HolidayId
@@ -72,6 +72,16 @@ export const HOLIDAYS: Record<HolidayId, Holiday> = {
     look: 'colori d\'estate, un aereo con lo striscione e musica da spiaggia',
     days: 'dal 12 al 18 agosto',
   },
+  halloween: {
+    id: 'halloween',
+    at: "a Halloween",
+    name: 'Halloween',
+    icon: '🎃',
+    title: 'È arrivato Halloween!',
+    greeting: 'Dolcetto o scherzetto!',
+    look: 'pipistrelli e un fantasma nel cielo, zucche, foglie secche e una musica da brivido',
+    days: 'dal 28 ottobre al 3 novembre',
+  },
   natale: {
     id: 'natale',
     at: "a Natale",
@@ -120,6 +130,7 @@ export function feastDays(year: number): Array<{ id: HolidayId; day: Date }> {
     { id: 'carnevale', day: addDays(easter, -47) },
     { id: 'pasqua', day: easter },
     { id: 'ferragosto', day: new Date(year, 7, 15) },
+    { id: 'halloween', day: new Date(year, 9, 31) },
     { id: 'natale', day: new Date(year, 11, 25) },
   ]
 }

@@ -87,14 +87,14 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   («Fiumicino») sì. Una risposta troppo generica non costa niente: il gioco lo dice e si riprova.
 - **Note dell'aggiornamento:** dopo ogni aggiornamento un pop-up elenca le novità delle ultime 5 versioni,
   dalla più recente (src/game/changelog.ts, senza niente sulla fine del gioco per non rovinarla).
-- **Feste:** a Capodanno, Epifania, Carnevale (martedì grasso), Pasqua, Ferragosto e Natale, da 3 giorni
+- **Feste:** a Capodanno, Epifania, Carnevale (martedì grasso), Pasqua, Ferragosto, Halloween e Natale, da 3 giorni
   prima a 3 giorni dopo, ogni anno da solo (Pasqua e Carnevale calcolati per l'anno): colori, decorazioni che
   cadono, un elemento nel cielo di ogni scena (slitta, fuochi, Befana, maschera, uovo-mongolfiera, aereo con
-  lo striscione), uno sfondo con sfumatura e disegni propri, neve a Natale e una musica per festa. La prima volta in quei giorni un pop-up lo dice.
+  lo striscione, pipistrelli e un fantasma), uno sfondo con sfumatura e disegni propri, neve a Natale e una musica per festa. La prima volta in quei giorni un pop-up lo dice.
   Trofei: finire il Decanter nei giorni di ogni festa (src/game/holidays.ts). In sviluppo `?festa=natale`.
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
-- **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 33 trofei. Ogni mondo ha il suo trofeo appena
+- **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 34 trofei. Ogni mondo ha il suo trofeo appena
   se ne raggiunge il traguardo, con o senza timer (quelli già raggiunti lo ricevono subito). «Gioco finito» e «Gioco finito
   hardcore» chiedono il traguardo di tutti e 5 i mondi nella stessa modalità; per ogni mondo anche un trofeo per
   ogni timer (15 s diamante, 30 s oro, 45 s argento, 60 s bronzo), in facile o hardcore. Conta il timer

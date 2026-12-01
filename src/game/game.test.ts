@@ -444,7 +444,7 @@ describe('tall screens', () => {
 describe('trophies', () => {
   it('are two for the end of the game and four for each world, with different icons', async () => {
     const { TROPHIES } = await import('./trophies')
-    expect(TROPHIES).toHaveLength(2 + 6 + 5 * 5)
+    expect(TROPHIES).toHaveLength(2 + 7 + 5 * 5)
     expect(new Set(TROPHIES.map((trophy) => trophy.icon)).size).toBe(TROPHIES.length)
     expect(new Set(TROPHIES.map((trophy) => trophy.id)).size).toBe(TROPHIES.length)
   })
@@ -567,6 +567,10 @@ describe('the feasts', () => {
     expect(on(2026, 8, 12)).toBe('ferragosto')
     expect(on(2026, 8, 18)).toBe('ferragosto')
     expect(on(2026, 8, 19)).toBeNull()
+    expect(on(2026, 10, 27)).toBeNull()
+    expect(on(2026, 10, 28)).toBe('halloween')
+    expect(on(2026, 11, 3)).toBe('halloween')
+    expect(on(2026, 11, 4)).toBeNull()
     expect(on(2026, 6, 1)).toBeNull()
   })
 
@@ -579,7 +583,7 @@ describe('the feasts', () => {
 
   it('each have a tune', async () => {
     const { TUNES } = await import('./sound')
-    for (const id of ['capodanno', 'epifania', 'carnevale', 'pasqua', 'ferragosto', 'natale'] as const) {
+    for (const id of ['capodanno', 'epifania', 'carnevale', 'pasqua', 'ferragosto', 'halloween', 'natale'] as const) {
       const tune = TUNES[id]
       expect(tune.melody.reduce((sum, [, length]) => sum + length, 0)).toBe(tune.roots.length * tune.beatsPerBar)
     }
