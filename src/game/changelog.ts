@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.12',
+    title: 'Le feste',
+    changes: [
+      'A Capodanno, all\'Epifania, a Carnevale, a Pasqua, a Ferragosto e a Natale (da 3 giorni prima a 3 giorni dopo) tutto il gioco si veste a festa: colori, decorazioni che cadono, una sorpresa nel cielo di ogni mondo e una musica tutta sua.',
+      'La prima volta che apri il gioco in quei giorni, un messaggio ti avvisa che la festa è arrivata.',
+      'Sei nuovi trofei, uno per festa: finisci il Decanter nei giorni della festa.',
+    ],
+  },
+  {
     version: '3.11',
     title: 'Riepilogo più comodo',
     changes: ['Nel riepilogo di fine partita i pulsanti «Nuova partita» e «Torna all\'inizio» sono in alto, prima dell\'elenco delle risposte.'],

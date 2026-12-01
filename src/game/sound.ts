@@ -5,6 +5,7 @@
  * switch). Phones only let a page play sound after a touch, so nothing starts until the first tap.
  */
 import { getState, subscribe } from './store'
+import type { HolidayId } from './holidays'
 import type { WorldId } from './worlds'
 
 type Bus = 'sfx' | 'music'
@@ -216,7 +217,7 @@ export function wheelTickTimes(turn: number, seconds: number, slice = 72): numbe
 // ---------- The tunes, one per world, and the song of the credits ----------
 
 /** A world's tune, or the song at the end of the game. */
-export type TuneId = WorldId | 'credits'
+export type TuneId = WorldId | 'credits' | HolidayId
 
 interface Tune {
   bpm: number
@@ -333,6 +334,135 @@ export const TUNES: Record<TuneId, Tune> = {
     lead: { type: 'square', gain: 0.06, cutoff: 2600, length: 0.9 },
     bass: { type: 'triangle', gain: 0.26 },
     hat: 0.035,
+  },
+  // Natale: Jingle Bells (traditional), quick, with sleigh bells on every beat.
+  natale: {
+    bpm: 176,
+    beatsPerBar: 4,
+    melody: [
+      [76, 1], [76, 1], [76, 2],
+      [76, 1], [76, 1], [76, 2],
+      [76, 1], [79, 1], [72, 1.5], [74, 0.5],
+      [76, 4],
+      [77, 1], [77, 1], [77, 1.5], [77, 0.5],
+      [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+      [76, 1], [74, 1], [74, 1], [76, 1],
+      [74, 2], [79, 2],
+      [76, 1], [76, 1], [76, 2],
+      [76, 1], [76, 1], [76, 2],
+      [76, 1], [79, 1], [72, 1.5], [74, 0.5],
+      [76, 4],
+      [77, 1], [77, 1], [77, 1], [77, 1],
+      [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+      [79, 1], [79, 1], [77, 1], [74, 1],
+      [72, 4],
+    ],
+    roots: [48, 48, 48, 48, 53, 48, 50, 55, 48, 48, 48, 48, 53, 48, 55, 48],
+    bassBeats: [0, 2],
+    lead: { type: 'square', gain: 0.055, cutoff: 2600, length: 0.75 },
+    bass: { type: 'triangle', gain: 0.24 },
+    hat: 0.09,
+  },
+  // Capodanno: Auld Lang Syne (traditional), the midnight toast, slow.
+  capodanno: {
+    bpm: 92,
+    beatsPerBar: 4,
+    melody: [
+      [0, 3], [67, 1],
+      [72, 1.5], [72, 0.5], [72, 1], [76, 1],
+      [74, 1.5], [72, 0.5], [74, 1], [76, 1],
+      [72, 1.5], [72, 0.5], [76, 1], [79, 1],
+      [81, 3], [81, 1],
+      [79, 1.5], [76, 0.5], [76, 1], [72, 1],
+      [74, 1.5], [72, 0.5], [74, 1], [76, 1],
+      [72, 1.5], [69, 0.5], [69, 1], [67, 1],
+      [72, 4],
+    ],
+    roots: [55, 48, 55, 48, 53, 48, 55, 53, 48],
+    bassBeats: [0, 2],
+    lead: { type: 'triangle', gain: 0.15, length: 0.9 },
+    bass: { type: 'sine', gain: 0.26 },
+    hat: 0.02,
+  },
+  // Epifania: a playful waltz in A minor, the Befana on her broom.
+  epifania: {
+    bpm: 150,
+    beatsPerBar: 3,
+    melody: [
+      [69, 1], [72, 1], [76, 1],
+      [74, 2], [72, 1],
+      [71, 1], [74, 1], [76, 1],
+      [72, 2], [69, 1],
+      [69, 1], [72, 1], [76, 1],
+      [81, 2], [79, 1],
+      [76, 1], [74, 1], [71, 1],
+      [69, 3],
+    ],
+    roots: [45, 50, 52, 45, 45, 53, 52, 45],
+    bassBeats: [0],
+    lead: { type: 'square', gain: 0.055, cutoff: 2000, length: 0.6 },
+    bass: { type: 'triangle', gain: 0.24 },
+    hat: 0.035,
+  },
+  // Carnevale: a quick polka in F, like a parade of masks.
+  carnevale: {
+    bpm: 150,
+    beatsPerBar: 4,
+    melody: [
+      [72, 0.5], [77, 0.5], [81, 0.5], [77, 0.5], [84, 1], [81, 1],
+      [82, 0.5], [81, 0.5], [79, 0.5], [77, 0.5], [79, 2],
+      [70, 0.5], [74, 0.5], [79, 0.5], [74, 0.5], [82, 1], [79, 1],
+      [81, 0.5], [79, 0.5], [77, 0.5], [76, 0.5], [77, 2],
+      [72, 0.5], [77, 0.5], [81, 0.5], [77, 0.5], [84, 1], [81, 1],
+      [86, 0.5], [84, 0.5], [82, 0.5], [81, 0.5], [79, 2],
+      [82, 0.5], [81, 0.5], [79, 0.5], [77, 0.5], [76, 1], [79, 1],
+      [77, 2], [0, 2],
+    ],
+    roots: [53, 48, 46, 53, 53, 50, 48, 53],
+    bassBeats: [0, 1, 2, 3],
+    lead: { type: 'square', gain: 0.055, cutoff: 2400, length: 0.55 },
+    bass: { type: 'triangle', gain: 0.24 },
+    hat: 0.05,
+  },
+  // Pasqua: bright bells in G, spring morning.
+  pasqua: {
+    bpm: 112,
+    beatsPerBar: 4,
+    melody: [
+      [67, 1], [71, 1], [74, 1], [79, 1],
+      [76, 1.5], [74, 0.5], [74, 2],
+      [72, 1], [76, 1], [79, 1], [76, 1],
+      [74, 4],
+      [67, 1], [71, 1], [74, 1], [79, 1],
+      [81, 1.5], [79, 0.5], [76, 2],
+      [74, 1], [71, 1], [69, 1], [71, 1],
+      [67, 4],
+    ],
+    roots: [55, 48, 48, 50, 55, 48, 50, 55],
+    bassBeats: [0, 2],
+    lead: { type: 'triangle', gain: 0.15, length: 0.6 },
+    bass: { type: 'sine', gain: 0.26 },
+    hat: 0.03,
+  },
+  // Ferragosto: a lazy beach tune in C, a little syncopated.
+  ferragosto: {
+    bpm: 116,
+    beatsPerBar: 4,
+    melody: [
+      [76, 0.5], [79, 0.5], [81, 1], [79, 0.5], [76, 0.5], [72, 1],
+      [74, 0.5], [76, 0.5], [74, 1], [72, 1], [69, 1],
+      [72, 0.5], [76, 0.5], [79, 1], [81, 0.5], [84, 0.5], [81, 1],
+      [79, 3], [0, 1],
+      [76, 0.5], [79, 0.5], [81, 1], [79, 0.5], [76, 0.5], [72, 1],
+      [74, 0.5], [76, 0.5], [79, 1], [76, 1], [74, 1],
+      [72, 0.5], [74, 0.5], [76, 1], [74, 0.5], [72, 0.5], [69, 1],
+      [72, 4],
+    ],
+    roots: [48, 53, 45, 55, 48, 50, 53, 48],
+    bassBeats: [0, 2, 3],
+    lead: { type: 'square', gain: 0.05, cutoff: 2000, length: 0.55 },
+    bass: { type: 'triangle', gain: 0.24 },
+    hat: 0.05,
   },
   // The credits: a slow, warm goodbye song in F, long notes, a little nostalgic.
   credits: {

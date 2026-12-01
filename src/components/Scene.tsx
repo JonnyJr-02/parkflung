@@ -2,6 +2,8 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Reac
 import { stopsFor } from '../game/tiers'
 import type { SkyId, WalkerKind, WorldId } from '../game/worlds'
 import { Arrival, Dragons, Landscape, Lights, Moon, SKY_FEATURES, Skulls, Stars, Walker, Wonderland } from './Art'
+import { activeHoliday } from '../game/holidays'
+import { HolidaySky } from './Holiday'
 import { mapPath, placeOnStretchedLand, stretchMap } from './stretch'
 import { BOLT_PATH, CLOUD_PATH } from './Weather'
 
@@ -112,6 +114,7 @@ export function Scene({
   const [spotPlaces, setSpotPlaces] = useState<Array<[number, number]>>([])
   const shares = spots.map((spot) => Math.min(1, spot.at / target)).join(',')
   const features = SKY_FEATURES[sky]
+  const holiday = activeHoliday()?.id
   // Several scenes can be on screen (the home carousel): each needs its own gradient and clip ids.
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
 
@@ -272,6 +275,7 @@ export function Scene({
                 <path d={BOLT_PATH} />
               </g>
             )}
+            {holiday && <HolidaySky id={holiday} />}
             {features.dragons && <Dragons />}
             {features.wonderland && <Wonderland />}
             {features.skulls && <Skulls />}
@@ -322,6 +326,7 @@ export function Scene({
           </g>
         </svg>
       </div>
+      {holiday === 'natale' && <div className="scene-snow" aria-hidden="true" />}
       {features.rain > 0 && (
         <div className="scene-weather" aria-hidden="true">
           <span className={features.rain === 2 ? 'wx-rain heavy' : 'wx-rain light'} />

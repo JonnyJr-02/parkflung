@@ -15,6 +15,8 @@ const NOTES_KEY = 'parkflung:notes'
  * played (someone opening the game for the first time gets no list of changes).
  */
 function notesDue(): boolean {
+  // In development a feast's preview (?festa=…) shows the feast, not the notes.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('festa')) return false
   try {
     const seen = localStorage.getItem(NOTES_KEY)
     if (seen === __APP_VERSION__) return false

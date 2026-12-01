@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { activeHoliday, HOLIDAYS } from '../game/holidays'
 import { builtIn, countFresh, derived, mergeCustom } from '../game/bank'
 import { parseUpload, type Question } from '../game/parse'
 import { TIMER_CHOICES, timerLabel } from '../game/timer'
@@ -163,6 +164,7 @@ export function Home({
 }) {
   const saved = useSavedState()
   const trophiesRef = useRef<HTMLButtonElement>(null)
+  const holiday = activeHoliday()
   const fresh = countFresh(bank, saved.seen)
   const canStart = saved.repeat || fresh > 0
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -194,6 +196,11 @@ export function Home({
       <header className="home-top">
         <h1 className="title">
           Park<em>Flung</em>
+          {holiday && (
+            <span className="title-holiday" title={HOLIDAYS[holiday.id].greeting} aria-label={HOLIDAYS[holiday.id].greeting}>
+              {HOLIDAYS[holiday.id].icon}
+            </span>
+          )}
         </h1>
         <div className="home-buttons">
           <button

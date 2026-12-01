@@ -1,8 +1,9 @@
+import { HOLIDAYS, type HolidayId } from './holidays'
 import { TIMER_CHOICES } from './timer'
 import { WORLDS, type WorldId } from './worlds'
 
 /** The medal a trophy is drawn as: the faster the timer, the rarer the metal. */
-export type TrophyMetal = 'diamond' | 'gold' | 'silver' | 'bronze' | 'ruby' | 'emerald'
+export type TrophyMetal = 'diamond' | 'gold' | 'silver' | 'bronze' | 'ruby' | 'emerald' | 'festive'
 
 export interface Trophy {
   id: string
@@ -15,6 +16,8 @@ export interface Trophy {
   world?: WorldId
   /** Seconds of the timer for a timer trophy; none for the world's own trophy. */
   seconds?: number
+  /** The feast of a feast trophy: the Decanter finished in its days. */
+  holiday?: HolidayId
 }
 
 /** The trophy for reaching a world's arrival at all: any mode, with or without the timer. */
@@ -52,6 +55,16 @@ export const TROPHIES: readonly Trophy[] = [
     how: `Completa il gioco in modalità hardcore: arriva al traguardo di tutti e ${WORLDS.length} i mondi con hardcore acceso.`,
     metal: 'ruby',
   },
+  ...(Object.values(HOLIDAYS).map(
+    (holiday): Trophy => ({
+      id: `festa-${holiday.id}`,
+      icon: holiday.icon,
+      name: `Decanter ${holiday.at}`,
+      how: `Arriva al Decanter nei giorni di ${holiday.name} (${holiday.days}), in facile o hardcore.`,
+      metal: 'festive',
+      holiday: holiday.id,
+    }),
+  ) as Trophy[]),
   ...WORLDS.flatMap((world) => [
     {
       id: `${world.id}-completato`,
@@ -90,11 +103,25 @@ export interface Cleared {
  * that mode (`cleared`, this arrival included); the timer trophy needs the world with that timer.
  * `timer` is 0 when the timer was off.
  */
-export function trophiesFor({ world, hardcore, timer, cleared }: { world: WorldId; hardcore: boolean; timer: number; cleared: Cleared }): string[] {
+export function trophiesFor({
+  world,
+  hardcore,
+  timer,
+  cleared,
+  holiday = null,
+}: {
+  world: WorldId
+  hardcore: boolean
+  timer: number
+  cleared: Cleared
+  /** The feast of the day the game ended, if any. */
+  holiday?: HolidayId | null
+}): string[] {
   // Every arrival wins the world's own trophy.
   const won: string[] = [`${world}-completato`]
   const done = new Set([...(hardcore ? cleared.hardcore : cleared.easy), world])
   if ((TIMER_CHOICES as readonly number[]).includes(timer)) won.push(`${world}-${timer}`)
   if (WORLDS.every((each) => done.has(each.id))) won.push(hardcore ? 'fine-hardcore' : 'fine-facile')
+  if (holiday && world === WORLDS[WORLDS.length - 1]!.id) won.push(`festa-${holiday}`)
   return won
 }

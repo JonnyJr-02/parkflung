@@ -13,6 +13,7 @@ import { playTune, type TuneId } from './game/sound'
 import { getState, markCleared, markReached, recordGame, saveGame, update, useSavedState, winTrophies, type SavedGame, type SavedResult } from './game/store'
 import { rulesFor, WHEELS, type Met } from './game/surprise'
 import { maxQuestions, OUTCOMES, TIER_INFO } from './game/tiers'
+import { activeHoliday } from './game/holidays'
 import { trophiesFor } from './game/trophies'
 import { isWorldId, nextWorld, worldInfo, WORLDS, type WheelKind, type WorldId, type WorldInfo } from './game/worlds'
 
@@ -61,7 +62,8 @@ function toSaved(result: Result): SavedResult {
  * (questions run out at about 230 points), `?step=parcheggio-4` (the show of a step),
  * `?ruota=malus-diamond` (a wheel; `?ruota=classic` can be skipped), `?titoli` (the end of the
  * game with the credits), `?sblocca` (all worlds open), `?hardcore` (hardcore on, for the red
- * theme) and `?vista=impostazioni` or `?vista=trofei`.
+ * theme), `?mondo=casa` (the world shown on the home screen), `?festa=natale` (a feast's look, see
+ * holidays.ts; `&senzapopup` without its popup) and `?vista=impostazioni` or `?vista=trofei`.
  */
 function firstView(): View {
   if (!import.meta.env.DEV) return { name: 'home' }
@@ -70,6 +72,8 @@ function firstView(): View {
   const [stepWorld, stepIndex] = (params.get('step') ?? '').split('-')
   if (isWorldId(stepWorld)) return { name: 'step', world: stepWorld, step: Math.max(1, Math.min(4, Number(stepIndex) || 1)) }
   if (params.has('hardcore')) update((current) => ({ ...current, hardcore: true, trophyTour: true }))
+  const shown = params.get('mondo')
+  if (isWorldId(shown)) update((current) => ({ ...current, world: shown, trophyTour: true }))
   if (params.get('vista') === 'impostazioni') return { name: 'settings' }
   if (params.get('vista') === 'trofei') return { name: 'trophies' }
   if (params.has('titoli')) return { name: 'credits', world: WORLDS[WORLDS.length - 1]!.id }
@@ -107,7 +111,9 @@ export function App() {
 
   // One tune per world: in the game the world played, elsewhere the world shown on the home screen.
   // The credits have a song of their own.
-  const tune: TuneId = view.name === 'credits' ? 'credits' : 'world' in view ? view.world : saved.world
+  // In the days of a feast its tune plays everywhere (the credits keep their song).
+  const [holiday] = useState(() => activeHoliday())
+  const tune: TuneId = view.name === 'credits' ? 'credits' : holiday ? holiday.id : 'world' in view ? view.world : saved.world
   useEffect(() => {
     playTune(tune)
   }, [tune])
@@ -129,9 +135,11 @@ export function App() {
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
+    if (holiday) root.dataset.holiday = holiday.id
+    else delete root.dataset.holiday
     const color = getComputedStyle(root).getPropertyValue('--bg').trim()
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color || '#f6ecd8')
-  }, [theme])
+  }, [theme, holiday])
 
   function toResult(result: SavedResult): Result {
     const question = byId.get(result.id) ?? { id: result.id, prompt: result.prompt, answers: [] }
@@ -236,7 +244,9 @@ export function App() {
     })
     if (arrived) markReached(world)
     // The trophies this arrival wins, shown on the arrival screen.
-    const trophies = arrived ? winTrophies(trophiesFor({ world, hardcore, timer, cleared: getState().cleared })) : []
+    const trophies = arrived
+      ? winTrophies(trophiesFor({ world, hardcore, timer, cleared: getState().cleared, holiday: activeHoliday()?.id ?? null }))
+      : []
     if (arrived) markCleared(world, hardcore)
     saveGame(world, null)
     setView({ name: 'finale', world, results, target: goal, hardcore, unlocked, trophies })

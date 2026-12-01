@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { sfx } from '../game/sound'
 import { useSavedState } from '../game/store'
+import { HOLIDAYS } from '../game/holidays'
 import { TROPHIES, trophyInfo, type Trophy } from '../game/trophies'
 import { WORLDS } from '../game/worlds'
 import { prefersReducedMotion, startShow } from './Finale'
@@ -23,7 +24,9 @@ function Medal({ trophy, won }: { trophy: Trophy; won: number | undefined }) {
         <span className="trophy-icon">{trophy.icon}</span>
         {!won && <span className="trophy-lock">🔒</span>}
       </span>
-      <span className="trophy-name">{trophy.seconds ? `${trophy.seconds} s` : trophy.world ? 'Finito' : trophy.name}</span>
+      <span className="trophy-name">
+        {trophy.seconds ? `${trophy.seconds} s` : trophy.world ? 'Finito' : trophy.holiday ? HOLIDAYS[trophy.holiday].name : trophy.name}
+      </span>
       <span className="sr-only">
         {trophy.name}: {won ? `vinto il ${new Date(won).toLocaleDateString('it-IT')}` : `da vincere. ${trophy.how}`}
       </span>
@@ -35,7 +38,8 @@ function Medal({ trophy, won }: { trophy: Trophy; won: number | undefined }) {
 export function Trophies({ onBack }: { onBack: () => void }) {
   const saved = useSavedState()
   const won = TROPHIES.filter((trophy) => saved.trophies[trophy.id]).length
-  const endings = TROPHIES.filter((trophy) => !trophy.world)
+  const endings = TROPHIES.filter((trophy) => !trophy.world && !trophy.holiday)
+  const feasts = TROPHIES.filter((trophy) => trophy.holiday)
   return (
     <main className="screen trophies">
       <header className="game-top">
@@ -76,6 +80,19 @@ export function Trophies({ onBack }: { onBack: () => void }) {
               </span>
             )
           })}
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2>Le feste</h2>
+        <ul className="trophy-row three">
+          {feasts.map((trophy) => (
+            <Medal key={trophy.id} trophy={trophy} won={saved.trophies[trophy.id]} />
+          ))}
+        </ul>
+        <p className="note">
+          Arriva al Decanter nei giorni di una festa (3 giorni prima e 3 dopo): Capodanno, Befana, Carnevale, Pasqua, Ferragosto e Natale.
+          In quei giorni tutto il gioco è a tema.
         </p>
       </section>
 

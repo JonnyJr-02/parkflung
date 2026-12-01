@@ -444,7 +444,7 @@ describe('tall screens', () => {
 describe('trophies', () => {
   it('are two for the end of the game and four for each world, with different icons', async () => {
     const { TROPHIES } = await import('./trophies')
-    expect(TROPHIES).toHaveLength(2 + 5 * 5)
+    expect(TROPHIES).toHaveLength(2 + 6 + 5 * 5)
     expect(new Set(TROPHIES.map((trophy) => trophy.icon)).size).toBe(TROPHIES.length)
     expect(new Set(TROPHIES.map((trophy) => trophy.id)).size).toBe(TROPHIES.length)
   })
@@ -532,6 +532,57 @@ describe('the notes after an update', () => {
     expect(pkg.version.startsWith(`${CHANGELOG[0]!.version}.`) || pkg.version === CHANGELOG[0]!.version).toBe(true)
     expect(CHANGELOG.length).toBeGreaterThanOrEqual(5)
     for (const release of CHANGELOG) expect(release.changes.length).toBeGreaterThan(0)
+  })
+})
+
+describe('the feasts', () => {
+  it('fall on their days, Easter and Carnival moving every year', async () => {
+    const { easterSunday, holidayOn } = await import('./holidays')
+    const day = (y: number, m: number, d: number) => new Date(y, m - 1, d)
+    expect(easterSunday(2025)).toEqual(day(2025, 4, 20))
+    expect(easterSunday(2026)).toEqual(day(2026, 4, 5))
+    expect(easterSunday(2027)).toEqual(day(2027, 3, 28))
+    const on = (y: number, m: number, d: number) => holidayOn(day(y, m, d))?.id ?? null
+    // Three days before and three after.
+    expect(on(2026, 12, 21)).toBeNull()
+    expect(on(2026, 12, 22)).toBe('natale')
+    expect(on(2026, 12, 28)).toBe('natale')
+    expect(on(2026, 12, 29)).toBe('capodanno')
+    expect(holidayOn(day(2026, 12, 30))?.key).toBe('capodanno-2027')
+    // New Year ends when the Befana, nearer, takes over.
+    expect(holidayOn(day(2026, 12, 30))?.until).toEqual(day(2027, 1, 3))
+    expect(holidayOn(day(2026, 12, 24))?.until).toEqual(day(2026, 12, 28))
+    // New Year and the Befana are close: the nearer one wins.
+    expect(on(2027, 1, 3)).toBe('capodanno')
+    expect(on(2027, 1, 4)).toBe('epifania')
+    expect(on(2027, 1, 9)).toBe('epifania')
+    expect(on(2027, 1, 10)).toBeNull()
+    // Carnival: martedì grasso, 47 days before Easter (17 February 2026).
+    expect(on(2026, 2, 13)).toBeNull()
+    expect(on(2026, 2, 14)).toBe('carnevale')
+    expect(on(2026, 2, 20)).toBe('carnevale')
+    expect(on(2026, 4, 2)).toBe('pasqua')
+    expect(on(2026, 4, 8)).toBe('pasqua')
+    expect(on(2026, 4, 9)).toBeNull()
+    expect(on(2026, 8, 12)).toBe('ferragosto')
+    expect(on(2026, 8, 18)).toBe('ferragosto')
+    expect(on(2026, 8, 19)).toBeNull()
+    expect(on(2026, 6, 1)).toBeNull()
+  })
+
+  it('give a trophy for the Decanter only', async () => {
+    const { trophiesFor } = await import('./trophies')
+    const none = { easy: [], hardcore: [] }
+    expect(trophiesFor({ world: 'decanter', hardcore: false, timer: 0, cleared: none, holiday: 'natale' })).toContain('festa-natale')
+    expect(trophiesFor({ world: 'casa', hardcore: false, timer: 0, cleared: none, holiday: 'natale' })).not.toContain('festa-natale')
+  })
+
+  it('each have a tune', async () => {
+    const { TUNES } = await import('./sound')
+    for (const id of ['capodanno', 'epifania', 'carnevale', 'pasqua', 'ferragosto', 'natale'] as const) {
+      const tune = TUNES[id]
+      expect(tune.melody.reduce((sum, [, length]) => sum + length, 0)).toBe(tune.roots.length * tune.beatsPerBar)
+    }
   })
 })
 
