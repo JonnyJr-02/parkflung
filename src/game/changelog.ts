@@ -15,6 +15,7 @@ export const CHANGELOG: readonly Release[] = [
     title: 'Le feste',
     changes: [
       'A Capodanno, all\'Epifania, a Carnevale, a Pasqua, a Ferragosto e a Natale (da 3 giorni prima a 3 giorni dopo) tutto il gioco si veste a festa: colori, decorazioni che cadono, una sorpresa nel cielo di ogni mondo e una musica tutta sua.',
+      'Anche lo sfondo cambia: ogni festa ha i suoi colori e i suoi disegni (alberelli e fiocchi, stelline d\'oro, stelle e lune, coriandoli, ovetti e fiori, onde).',
       'La prima volta che apri il gioco in quei giorni, un messaggio ti avvisa che la festa è arrivata.',
       'Sei nuovi trofei, uno per festa: finisci il Decanter nei giorni della festa.',
     ],

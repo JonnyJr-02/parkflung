@@ -90,7 +90,7 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
 - **Feste:** a Capodanno, Epifania, Carnevale (martedì grasso), Pasqua, Ferragosto e Natale, da 3 giorni
   prima a 3 giorni dopo, ogni anno da solo (Pasqua e Carnevale calcolati per l'anno): colori, decorazioni che
   cadono, un elemento nel cielo di ogni scena (slitta, fuochi, Befana, maschera, uovo-mongolfiera, aereo con
-  lo striscione), neve a Natale e una musica per festa. La prima volta in quei giorni un pop-up lo dice.
+  lo striscione), uno sfondo con sfumatura e disegni propri, neve a Natale e una musica per festa. La prima volta in quei giorni un pop-up lo dice.
   Trofei: finire il Decanter nei giorni di ogni festa (src/game/holidays.ts). In sviluppo `?festa=natale`.
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
