@@ -12,7 +12,7 @@ import type { Question } from './game/parse'
 import { playTune, type TuneId } from './game/sound'
 import { getState, markCleared, markReached, recordGame, saveGame, update, useSavedState, winTrophies, type SavedGame, type SavedResult } from './game/store'
 import { rulesFor, WHEELS, type Met } from './game/surprise'
-import { maxQuestions, OUTCOMES, TIER_INFO } from './game/tiers'
+import { maxQuestions, OUTCOMES, TIER_INFO, type Outcome } from './game/tiers'
 import { activeHoliday } from './game/holidays'
 import { trophiesFor } from './game/trophies'
 import { isWorldId, nextWorld, worldInfo, WORLDS, type WheelKind, type WorldId, type WorldInfo } from './game/worlds'
@@ -85,11 +85,21 @@ function firstView(): View {
   const wanted = Number(wantedText)
   // As many questions as allowed, each worth the most that still fits under the wanted score.
   let left = wanted > 0 && wanted < target ? wanted : target
-  const results: Result[] = Array.from({ length: maxQuestions(target) }, (_, i) => {
-    const outcome = [...OUTCOMES].reverse().find((tier) => TIER_INFO[tier].points <= left) ?? 'miss'
-    left -= TIER_INFO[outcome].points
-    return { question: { id: `prova-${i}`, prompt: `Domanda di prova ${i + 1}`, answers: [] }, typed: 'prova', outcome }
-  })
+  // `&misto`: a game like a real one, answers of every rarity and some misses, until the arrival.
+  const mixed: Outcome[] = ['c', 'n', 'miss', 'r', 'c', 'miss', 'miss', 't', 'n', 'c', 'e', 'miss', 'c', 'n', 'r', 'miss', 't', 'c', 'e', 'n']
+  const results: Result[] = params.has('misto')
+    ? Array.from({ length: maxQuestions(target) }, (_, i) => mixed[i % mixed.length]!)
+        .filter((_, i, all) => all.slice(0, i).reduce((sum, outcome) => sum + TIER_INFO[outcome].points, 0) < target)
+        .map((outcome, i) => ({ question: { id: `prova-${i}`, prompt: `Domanda di prova ${i + 1}`, answers: [] }, typed: 'prova', outcome }))
+    : Array.from({ length: maxQuestions(target) }, (_, i) => {
+        const outcome = [...OUTCOMES].reverse().find((tier) => TIER_INFO[tier].points <= left) ?? 'miss'
+        left -= TIER_INFO[outcome].points
+        return { question: { id: `prova-${i}`, prompt: `Domanda di prova ${i + 1}`, answers: [] }, typed: 'prova', outcome }
+      })
+  // `&vista=riepilogo`: straight to the summary, to see its chart.
+  if (params.get('vista') === 'riepilogo') {
+    return { name: 'summary', world: finaleWorld, results, target, hardcore: true, met: params.has('carte') ? { 0: 'card', 1: 'diamond' } : undefined }
+  }
   return {
     name: 'finale',
     world: finaleWorld,

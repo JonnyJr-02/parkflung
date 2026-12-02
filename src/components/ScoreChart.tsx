@@ -127,7 +127,7 @@ export function ScoreChart({ results, target, world, met }: { results: Result[];
           </linearGradient>
         </defs>
         {/* The grid: zero, half way and the arrival. */}
-        {[0, top / 2, top].map((value) => (
+        {[0, target / 2, target].map((value) => (
           <g key={value}>
             <path className="score-grid" d={`M${LEFT} ${y(value).toFixed(1)} H ${WIDTH - RIGHT}`} />
             <text className="score-axis" x={LEFT - 6} y={y(value) + 4} textAnchor="end">
@@ -136,7 +136,7 @@ export function ScoreChart({ results, target, world, met }: { results: Result[];
           </g>
         ))}
         <path className="score-goal" d={`M${LEFT} ${y(target).toFixed(1)} H ${WIDTH - RIGHT}`} />
-        <text className="score-goal-label" x={WIDTH - RIGHT} y={y(target) - 5} textAnchor="end">
+        <text className="score-goal-label" x={LEFT + 4} y={y(target) - 5} textAnchor="start">
           🏁 traguardo {target}
         </text>
         {[1, middle, n]
