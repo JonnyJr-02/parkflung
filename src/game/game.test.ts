@@ -601,3 +601,17 @@ describe('the counter', () => {
   })
 })
 
+describe('the points chart', () => {
+  it('adds up the points and finds where the cards were met', async () => {
+    const { runningScore, cardMarks, smoothPath } = await import('../components/ScoreChart')
+    const results = [{ outcome: 'c' }, { outcome: 'r' }, { outcome: 't', double: true }, { outcome: 'n' }] as const
+    const running = runningScore(results)
+    expect(running).toEqual([0, 10, 60, 260, 285])
+    const casa = WORLDS.find((world) => world.id === 'casa')!
+    // The first square of the Casa di Ale is at 250 points: met after the third question.
+    expect(cardMarks(running, casa, { 0: 'card' })).toEqual([{ at: 3, kind: 'gold' }])
+    expect(cardMarks(running, casa, { 0: 'goal-up' })).toEqual([])
+    expect(smoothPath([[0, 10], [5, 5], [10, 0]]).startsWith('M0.0 10.0 C')).toBe(true)
+  })
+})
+

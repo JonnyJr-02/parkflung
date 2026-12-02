@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import type { Met } from '../game/surprise'
 import { readCounts, type Counts } from '../game/counter'
 import { activeHoliday, HOLIDAYS } from '../game/holidays'
 import { builtIn, countFresh, derived, mergeCustom } from '../game/bank'
@@ -8,6 +9,7 @@ import { update, useSavedState } from '../game/store'
 import { rulesFor } from '../game/surprise'
 import { ladderFor, maxQuestions, stepOf, SWAPS, TIER_INFO, TIERS } from '../game/tiers'
 import { isUnlocked, WORLDS, type WorldId, type WorldInfo } from '../game/worlds'
+import { ScoreChart } from './ScoreChart'
 import { CupIcon, TrophyTour } from './Trophies'
 import { scoreOf, type Result } from './Game'
 import { Scene } from './Scene'
@@ -336,11 +338,14 @@ export function Summary({
   onAgain,
   onHome,
   onEnd,
+  met,
 }: {
   world: WorldInfo
   results: Result[]
   target: number
   hardcore: boolean
+  /** The "?" squares met in the game: when a card was found, for the chart. */
+  met?: Met
   onAgain: () => void
   onHome: () => void
   /** The last world was finished: one button, on to the end of the game and its credits. */
@@ -394,6 +399,7 @@ export function Summary({
             </>
           )}
         </div>
+        <ScoreChart results={results} target={target} world={info} met={met} />
         <p className="note">Sotto ogni domanda puoi aprire tutte le sue risposte possibili, fascia per fascia.</p>
         <ol className="results">
           {results.map((result, index) => (

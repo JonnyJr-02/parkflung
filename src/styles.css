@@ -6277,3 +6277,125 @@ button {
   }
 }
 
+/* ---------- The points chart of the summary: it draws itself when it comes into view ---------- */
+
+.score-chart {
+  margin: 6px 0 4px;
+  padding: 14px 10px 8px;
+  border: 2px solid var(--edge);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.score-chart-title {
+  margin: 0 6px 4px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+}
+
+.score-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.score-chart-axis {
+  margin: -2px 8px 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.score-grid {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.score-axis {
+  fill: var(--muted);
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.score-goal {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  opacity: 0.8;
+}
+
+.score-goal-label {
+  fill: var(--teal);
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.score-area-top { stop-color: var(--primary); stop-opacity: 0.35; }
+.score-area-bottom { stop-color: var(--primary); stop-opacity: 0; }
+
+.score-area {
+  opacity: 0;
+  transition: opacity 1.2s ease 2.6s;
+}
+
+.score-line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 3.4s cubic-bezier(0.45, 0, 0.25, 1) 0.2s;
+}
+
+.score-end {
+  fill: var(--primary);
+  stroke: var(--surface);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.2);
+  transition: opacity 300ms ease 3.5s, transform 400ms var(--ease-out) 3.5s;
+}
+
+.score-card path {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+}
+
+.score-card.gold path { stroke: #d4a017; }
+.score-card.diamond path { stroke: #36b6e8; }
+
+.score-card text {
+  font-size: 13px;
+}
+
+.score-card {
+  opacity: 0;
+  transition: opacity 600ms ease 1.2s;
+}
+
+.score-chart.drawn .score-line { stroke-dashoffset: 0; }
+.score-chart.drawn .score-area { opacity: 1; }
+.score-chart.drawn .score-card { opacity: 1; }
+.score-chart.drawn .score-end { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .score-line,
+  .score-area,
+  .score-card,
+  .score-end {
+    transition: none;
+  }
+}
+

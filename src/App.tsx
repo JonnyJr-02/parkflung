@@ -33,10 +33,10 @@ type View =
    * The end of a game, then the summary: the arrival, or the questions run out. `target` is the
    * points the arrival was at in the end, after the wheels; `unlocked` the world it opened.
    */
-  | { name: 'finale'; world: WorldId; results: Result[]; target: number; hardcore: boolean; unlocked?: WorldId; trophies?: string[] }
-  | { name: 'summary'; world: WorldId; results: Result[]; target: number; hardcore: boolean }
+  | { name: 'finale'; world: WorldId; results: Result[]; target: number; hardcore: boolean; unlocked?: WorldId; trophies?: string[]; met?: Met }
+  | { name: 'summary'; world: WorldId; results: Result[]; target: number; hardcore: boolean; met?: Met }
   /** The trophies just won, full screen, between the arrival and the summary. */
-  | { name: 'trophy'; world: WorldId; results: Result[]; target: number; hardcore: boolean; trophies: string[] }
+  | { name: 'trophy'; world: WorldId; results: Result[]; target: number; hardcore: boolean; trophies: string[]; met?: Met }
   /** The end of the whole game, after the arrival of the last world and its summary: the credits. */
   | { name: 'credits'; world: WorldId }
   /** Development only: one step show on its own. */
@@ -97,6 +97,8 @@ function firstView(): View {
     target,
     hardcore: true,
     unlocked: nextWorld(finaleWorld)?.id,
+    // `&carte`: the cards of the first squares were found, for the summary's chart.
+    met: params.has('carte') ? { 0: 'card', 1: 'diamond' } : undefined,
     trophies: params.has('trofei')
       ? trophiesFor({ world: finaleWorld, hardcore: false, timer: 15, cleared: { easy: WORLDS.map((world) => world.id), hardcore: [] } })
       : undefined,
@@ -171,7 +173,7 @@ export function App() {
     // A game saved when it was already over (all its questions played) goes straight to its ending.
     const { goal, limit } = rulesFor(info.target, met, hardcore)
     if (results.length >= limit || scoreOf(results) >= goal) {
-      finish(game.world, results, goal, hardcore, timer)
+      finish(game.world, results, goal, hardcore, timer, met)
       return
     }
     const pending = game.pending ? byId.get(game.pending) : undefined
@@ -226,7 +228,7 @@ export function App() {
     })
   }
 
-  function finish(world: WorldId, results: Result[], goal: number, hardcore: boolean, timer: number) {
+  function finish(world: WorldId, results: Result[], goal: number, hardcore: boolean, timer: number, met: Met = {}) {
     const score = scoreOf(results)
     const arrived = score >= goal
     const next = nextWorld(world)
@@ -249,7 +251,7 @@ export function App() {
       : []
     if (arrived) markCleared(world, hardcore)
     saveGame(world, null)
-    setView({ name: 'finale', world, results, target: goal, hardcore, unlocked, trophies })
+    setView({ name: 'finale', world, results, target: goal, hardcore, unlocked, trophies, met })
   }
 
   switch (view.name) {
@@ -280,13 +282,14 @@ export function App() {
           start={view.start}
           nextQuestion={nextQuestion}
           onSave={(results, onScreen, extra) => save(view.world, view.hardcore, view.timer, results, onScreen, extra)}
-          onFinish={(results, goal) => finish(view.world, results, goal, view.hardcore, view.timer)}
+          onFinish={(results, goal, met) => finish(view.world, results, goal, view.hardcore, view.timer, met)}
           onQuit={() => setView({ name: 'home' })}
         />
       )
     case 'finale': {
       const info: WorldInfo = worldInfo(view.world)
-      const toSummary = () => setView({ name: 'summary', world: view.world, results: view.results, target: view.target, hardcore: view.hardcore })
+      const toSummary = () =>
+        setView({ name: 'summary', world: view.world, results: view.results, target: view.target, hardcore: view.hardcore, met: view.met })
       if (scoreOf(view.results) < view.target) {
         return <GameOver world={info} score={scoreOf(view.results)} target={view.target} questions={view.results.length} onDone={toSummary} />
       }
@@ -306,6 +309,7 @@ export function App() {
                     target: view.target,
                     hardcore: view.hardcore,
                     trophies: view.trophies!,
+                    met: view.met,
                   })
               : toSummary
           }
@@ -316,7 +320,9 @@ export function App() {
       return (
         <TrophyPopup
           ids={view.trophies}
-          onDone={() => setView({ name: 'summary', world: view.world, results: view.results, target: view.target, hardcore: view.hardcore })}
+          onDone={() =>
+            setView({ name: 'summary', world: view.world, results: view.results, target: view.target, hardcore: view.hardcore, met: view.met })
+          }
         />
       )
     case 'credits':
@@ -342,6 +348,7 @@ export function App() {
           results={view.results}
           target={view.target}
           hardcore={view.hardcore}
+          met={view.met}
           onAgain={() => newGame(view.world)}
           onHome={() => setView({ name: 'home' })}
           onEnd={theEnd ? () => setView({ name: 'credits', world: view.world }) : undefined}

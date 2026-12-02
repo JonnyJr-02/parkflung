@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.15',
+    title: 'Il grafico della partita',
+    changes: [
+      'Nel riepilogo, sotto i pulsanti, c\'è il grafico dei punti domanda dopo domanda: quando ci arrivi scorrendo si disegna piano piano.',
+      'Linee tratteggiate oro o diamante segnano dove hai trovato la Carta Rivincita o la Carta Diamante.',
+    ],
+  },
+  {
     version: '3.14',
     title: 'Il contatore',
     changes: [

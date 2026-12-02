@@ -141,7 +141,7 @@ export function Game({
   nextQuestion: (asked: Question[]) => Question
   onSave: (results: Result[], onScreen: Question | null, extra: { met?: Met; retried?: string; swapped?: string[] }) => void
   /** The game is over: the arrival reached at `goal` points, or the questions ran out. */
-  onFinish: (results: Result[], goal: number) => void
+  onFinish: (results: Result[], goal: number, met: Met) => void
   onQuit: () => void
 }) {
   const [results, setResults] = useState<Result[]>(start.results)
@@ -303,7 +303,7 @@ export function Game({
 
   function next() {
     if (over) {
-      onFinish(results, goal)
+      onFinish(results, goal, met)
       return
     }
     const upcoming = nextQuestion([...results.map((result) => result.question), ...swapped])
