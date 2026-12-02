@@ -11,6 +11,11 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.16',
+    title: 'Un nuovo simbolo',
+    changes: ['Il pulsante delle Impostazioni nel menu ha un nuovo simbolo: tre cursori colorati, come un mixer.'],
+  },
+  {
     version: '3.15',
     title: 'Il grafico della partita',
     changes: [

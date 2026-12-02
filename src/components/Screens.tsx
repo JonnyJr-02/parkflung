@@ -14,11 +14,16 @@ import { CupIcon, TrophyTour } from './Trophies'
 import { scoreOf, type Result } from './Game'
 import { Scene } from './Scene'
 
-function GearIcon() {
+/** The settings button: three sliders with coloured knobs, like a mixer. */
+function SlidersIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" />
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <g stroke="currentColor" strokeWidth="2">
+        <circle cx="15" cy="6" r="2.6" fill="#e8664a" />
+        <circle cx="8" cy="12" r="2.6" fill="#e9b13a" />
+        <circle cx="17" cy="18" r="2.6" fill="#1f7a80" />
+      </g>
     </svg>
   )
 }
@@ -216,7 +221,7 @@ export function Home({
             <CupIcon />
           </button>
           <button type="button" className="icon-button" onClick={onSettings} aria-label="Impostazioni">
-            <GearIcon />
+            <SlidersIcon />
           </button>
         </div>
       </header>

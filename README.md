@@ -103,6 +103,7 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   contatori di prova.
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
+- **Impostazioni:** in Home, il pulsante con i tre cursori colorati (come un mixer) di fianco alla coppa dei trofei.
 - **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 34 trofei. Ogni mondo ha il suo trofeo appena
   se ne raggiunge il traguardo, con o senza timer (quelli già raggiunti lo ricevono subito). «Gioco finito» e «Gioco finito
   hardcore» chiedono il traguardo di tutti e 5 i mondi nella stessa modalità; per ogni mondo anche un trofeo per
