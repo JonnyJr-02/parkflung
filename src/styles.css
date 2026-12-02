@@ -6217,3 +6217,63 @@ button {
   }
 }
 
+/* ---------- The live counter, at the bottom of Impostazioni ---------- */
+
+.counter h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.counter-live {
+  color: #2e9e4f;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  animation: counter-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes counter-blink {
+  50% { opacity: 0.35; }
+}
+
+.counter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 6px 0 10px;
+}
+
+.counter-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 2px solid var(--edge);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  text-align: center;
+}
+
+.counter-box strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.counter-box span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter-live {
+    animation: none;
+  }
+}
+

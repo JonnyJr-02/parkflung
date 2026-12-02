@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { readCounts, type Counts } from '../game/counter'
 import { activeHoliday, HOLIDAYS } from '../game/holidays'
 import { builtIn, countFresh, derived, mergeCustom } from '../game/bank'
 import { parseUpload, type Question } from '../game/parse'
@@ -705,7 +706,57 @@ export function Settings({ bank, onBack }: { bank: Question[]; onBack: () => voi
         )}
       </section>
 
+      <LiveCounter />
+
       <p className="note version">ParkFlung {__APP_VERSION__}</p>
     </main>
+  )
+}
+
+/** How often the counter asks for fresh numbers while Impostazioni is open. */
+const COUNTER_EVERY_MS = 10_000
+
+/** Everyone together: the people who have opened ParkFlung and the questions played this week, live. */
+function LiveCounter() {
+  const [counts, setCounts] = useState<Counts | null>(null)
+  const [offline, setOffline] = useState(false)
+  useEffect(() => {
+    let alive = true
+    const load = async () => {
+      const fresh = await readCounts()
+      if (!alive) return
+      if (fresh) {
+        setCounts(fresh)
+        setOffline(false)
+      } else setOffline(true)
+    }
+    void load()
+    const timer = window.setInterval(load, COUNTER_EVERY_MS)
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+  }, [])
+  return (
+    <section className="panel counter" aria-live="polite">
+      <h2>
+        Contatore <span className="counter-live">● in tempo reale</span>
+      </h2>
+      <div className="counter-grid">
+        <p className="counter-box">
+          <strong>{counts ? counts.people.toLocaleString('it-IT') : '…'}</strong>
+          <span>persone diverse hanno aperto ParkFlung</span>
+        </p>
+        <p className="counter-box">
+          <strong>{counts ? counts.thisWeek.toLocaleString('it-IT') : '…'}</strong>
+          <span>domande giocate questa settimana</span>
+        </p>
+      </div>
+      <p className="note">
+        {counts && `La settimana scorsa: ${counts.lastWeek.toLocaleString('it-IT')} domande. `}
+        Contati da tutti i telefoni insieme, dal 2 dicembre 2026, senza nessun dato personale: ogni telefono si conta una volta sola.
+        {offline && ' Ora sei offline: i numeri arrivano appena torna la connessione.'}
+      </p>
+    </section>
   )
 }

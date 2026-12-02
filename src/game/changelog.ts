@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.14',
+    title: 'Il contatore',
+    changes: [
+      'In fondo alle Impostazioni c\'è un contatore in tempo reale: quante persone diverse hanno aperto ParkFlung e quante domande sono state giocate questa settimana, da tutti i telefoni insieme.',
+      'È anonimo: nessun dato personale, ogni telefono si conta una volta sola.',
+    ],
+  },
+  {
     version: '3.13',
     title: 'Arriva Halloween',
     changes: [

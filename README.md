@@ -92,6 +92,11 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   cadono, un elemento nel cielo di ogni scena (slitta, fuochi, Befana, maschera, uovo-mongolfiera, aereo con
   lo striscione, pipistrelli e un fantasma), uno sfondo con sfumatura e disegni propri, neve a Natale e una musica per festa. La prima volta in quei giorni un pop-up lo dice.
   Trofei: finire il Decanter nei giorni di ogni festa (src/game/holidays.ts). In sviluppo `?festa=natale`.
+- **Contatore:** in fondo alle Impostazioni, in tempo reale (ogni 10 secondi), le persone diverse che hanno
+  aperto il gioco e le domande giocate questa settimana e la scorsa, da tutti i telefoni. Anonimo, su Abacus
+  (abacus.jasoncameron.dev, senza account): ogni telefono si conta una volta, ogni domanda giocata aggiunge 1
+  alla sua settimana; offline le domande aspettano sul telefono (src/game/counter.ts). In sviluppo usa i
+  contatori di prova.
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
 - **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 34 trofei. Ogni mondo ha il suo trofeo appena

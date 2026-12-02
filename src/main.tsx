@@ -6,12 +6,14 @@ import { App } from './App'
 import { HolidayLayer, HolidayPopup } from './components/Holiday'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { activeHoliday } from './game/holidays'
+import { installCounter } from './game/counter'
 import { installKeyboardWatch } from './game/keyboard'
 import { installAudio } from './game/sound'
 import './styles.css'
 
 installAudio()
 installKeyboardWatch()
+installCounter()
 
 const holiday = activeHoliday()
 

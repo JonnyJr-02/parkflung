@@ -590,3 +590,14 @@ describe('the feasts', () => {
   })
 })
 
+describe('the counter', () => {
+  it('counts the questions by ISO week, Monday to Sunday', async () => {
+    const { weekKey } = await import('./counter')
+    expect(weekKey(new Date(2026, 11, 2))).toBe('2026-w49')
+    expect(weekKey(new Date(2026, 10, 30))).toBe('2026-w49')
+    expect(weekKey(new Date(2026, 10, 29))).toBe('2026-w48')
+    expect(weekKey(new Date(2027, 0, 1))).toBe('2026-w53')
+    expect(weekKey(new Date(2027, 0, 4))).toBe('2027-w01')
+  })
+})
+

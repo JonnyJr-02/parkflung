@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { countQuestion } from '../game/counter'
 import { matchAnswer, type Answer } from '../game/match'
 import type { Question } from '../game/parse'
 import { markSeen } from '../game/store'
@@ -268,6 +269,7 @@ export function Game({
   }
 
   function commit(result: Result) {
+    countQuestion()
     setFirstTry(undefined)
     const counted: Result = diamond ? { ...result, double: true } : result
     const now = [...results, counted]
