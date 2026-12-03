@@ -104,16 +104,16 @@ function WorldCard({
           </p>
         ) : game ? (
           <>
-            <button type="button" className="btn" onClick={onPlay}>
+            <button type="button" className="btn ghost world-pair" onClick={onPlay}>
               Continua la partita
             </button>
-            {/* A second tap starts again: the line stays the same height, nothing below moves. */}
+            {/* A second tap starts again: same size, nothing moves. */}
             <button
               type="button"
-              className={confirmNew ? 'link world-new sure' : 'link world-new'}
+              className={confirmNew ? 'btn danger world-pair' : 'btn world-pair'}
               onClick={confirmNew ? onNewGame : () => setConfirmNew(true)}
             >
-              {confirmNew ? 'Tocca ancora per ricominciare da capo' : 'Nuova partita'}
+              {confirmNew ? 'Sì, ricomincia da capo' : 'Nuova partita'}
             </button>
           </>
         ) : canStart ? (

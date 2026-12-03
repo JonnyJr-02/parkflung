@@ -4816,13 +4816,9 @@ button {
   text-align: center;
 }
 
-.world-new {
-  min-height: 36px;
-  margin-top: -4px;
-}
-
-.world-new.sure {
-  color: var(--danger);
+/* Two buttons with a game in progress: a little lower, so the picture keeps its room. */
+.world-pair {
+  min-height: 50px;
 }
 
 .world-number {
