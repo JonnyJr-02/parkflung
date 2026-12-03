@@ -4811,7 +4811,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 20px 0;
+  /* Room under the button for its shadow: the worlds' scroller clips whatever spills out. */
+  padding: 14px 20px 8px;
   text-align: center;
 }
 
