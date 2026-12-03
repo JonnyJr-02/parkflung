@@ -14,27 +14,18 @@ import { CupIcon, TrophyTour } from './Trophies'
 import { scoreOf, type Result } from './Game'
 import { Scene } from './Scene'
 
-/** The settings button: three sliders with coloured knobs, like a mixer. */
+/** The settings button: three sliders, one colour (the knobs take the button's background). */
 function SlidersIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <svg className="sliders-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
       <g stroke="currentColor" strokeWidth="2">
-        <circle cx="15" cy="6" r="2.6" fill="#e8664a" />
-        <circle cx="8" cy="12" r="2.6" fill="#e9b13a" />
-        <circle cx="17" cy="18" r="2.6" fill="#1f7a80" />
+        <circle cx="15" cy="6" r="2.6" />
+        <circle cx="8" cy="12" r="2.6" />
+        <circle cx="17" cy="18" r="2.6" />
       </g>
     </svg>
   )
-}
-
-function homeNote(total: number, fresh: number, repeat: boolean): string {
-  if (!repeat && fresh === 0) {
-    return 'Hai finito le domande nuove. Attiva «Ripeti le domande» nelle impostazioni, oppure azzera i progressi.'
-  }
-  if (!repeat) return `${fresh} domande nuove rimaste su ${total}. Le domande già giocate non ricapitano.`
-  if (fresh > 0) return `${fresh} domande ancora mai giocate su ${total}.`
-  return `Hai giocato tutte le ${total} domande: ora ricapitano, a partire da quelle viste da più tempo.`
 }
 
 const PLAY_LABEL: Record<WorldId, string> = {
@@ -97,22 +88,15 @@ function WorldCard({
         )}
       </Scene>
       <div className="world-info">
-        <p className="world-number">Mondo {index + 1} di 5</p>
+        <p className="world-number">
+          Mondo {index + 1} di 5{reached && <span className="world-reached"> · 🏁 finito</span>}
+        </p>
         <h2 className="world-name">
           <span aria-hidden="true">{world.icon}</span> {world.name}
         </h2>
-        <p className="world-tagline">{world.tagline}</p>
         <p className="world-facts">
           {world.target} punti · {maxQuestions(world.target, hardcore)} domande · {world.spots.length}{' '}
           {world.spots.length === 1 ? 'imprevisto' : 'imprevisti'} · {SWAPS} cambi
-        </p>
-        <p className="world-steps" aria-label={`Step: ${world.steps.map((item) => item.name).join(', ')}`}>
-          {world.steps.map((item) => (
-            <span key={item.name} title={item.name}>
-              {item.icon}
-            </span>
-          ))}
-          <span title="Traguardo">🏁</span>
         </p>
         {locked ? (
           <p className="world-locked">
@@ -120,23 +104,17 @@ function WorldCard({
           </p>
         ) : game ? (
           <>
-            <p className="current-game">
-              <span aria-hidden="true">{stepInfo.icon}</span> Partita in corso: <strong>{score}</strong> su {rules.goal} punti · domande{' '}
-              {Math.min(game.results.length, rules.limit)} di {rules.limit} · {stepInfo.name}
-              {gameHardcore ? ' · hardcore' : ''}
-            </p>
             <button type="button" className="btn" onClick={onPlay}>
               Continua la partita
             </button>
-            {confirmNew ? (
-              <button type="button" className="btn danger" onClick={onNewGame}>
-                Sì, ricomincia da capo
-              </button>
-            ) : (
-              <button type="button" className="btn ghost" onClick={() => setConfirmNew(true)}>
-                Nuova partita
-              </button>
-            )}
+            {/* A second tap starts again: the line stays the same height, nothing below moves. */}
+            <button
+              type="button"
+              className={confirmNew ? 'link world-new sure' : 'link world-new'}
+              onClick={confirmNew ? onNewGame : () => setConfirmNew(true)}
+            >
+              {confirmNew ? 'Tocca ancora per ricominciare da capo' : 'Nuova partita'}
+            </button>
           </>
         ) : canStart ? (
           <button type="button" className="btn" onClick={onNewGame}>
@@ -147,7 +125,6 @@ function WorldCard({
             Apri le impostazioni
           </button>
         )}
-        {reached && <p className="world-reached">🏁 Traguardo già raggiunto</p>}
       </div>
     </section>
   )
@@ -241,32 +218,38 @@ export function Home({
         ))}
       </div>
       <nav className="world-nav" aria-label="Scegli il mondo">
-        <button type="button" className="world-arrow" onClick={() => go(shown - 1)} disabled={shown === 0} aria-label="Mondo precedente">
-          ‹
-        </button>
-        {WORLDS.map((world, index) => (
-          <button
-            key={world.id}
-            type="button"
-            className={index === shown ? 'world-dot on' : 'world-dot'}
-            onClick={() => go(index)}
-            aria-label={world.name}
-            aria-current={index === shown}
-          >
-            {isUnlocked(world.id, saved.reached) ? world.icon : '🔒'}
+        <p className="world-nav-hint" aria-hidden="true">
+          <span className="nudge-left">‹</span> scorri per cambiare mondo <span className="nudge-right">›</span>
+        </p>
+        <div className="world-nav-bar">
+          <button type="button" className="world-arrow" onClick={() => go(shown - 1)} disabled={shown === 0} aria-label="Mondo precedente">
+            ‹
           </button>
-        ))}
-        <button
-          type="button"
-          className="world-arrow"
-          onClick={() => go(shown + 1)}
-          disabled={shown === WORLDS.length - 1}
-          aria-label="Mondo successivo"
-        >
-          ›
-        </button>
+          <div className="world-dots">
+            {WORLDS.map((world, index) => (
+              <button
+                key={world.id}
+                type="button"
+                className={index === shown ? 'world-dot on' : 'world-dot'}
+                onClick={() => go(index)}
+                aria-label={world.name}
+                aria-current={index === shown}
+              >
+                {isUnlocked(world.id, saved.reached) ? world.icon : '🔒'}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="world-arrow"
+            onClick={() => go(shown + 1)}
+            disabled={shown === WORLDS.length - 1}
+            aria-label="Mondo successivo"
+          >
+            ›
+          </button>
+        </div>
       </nav>
-      <p className="note home-note">{homeNote(bank.length, fresh, saved.repeat)}</p>
     </main>
   )
 }

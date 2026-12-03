@@ -4726,8 +4726,22 @@ button {
 
 /* ---------- Home: the worlds side by side ---------- */
 
+/*
+ * The home screen is exactly the visible screen, never scrolled up and down: fixed to it (on Android
+ * the page can be taller than what shows, a fixed layer is not). The world's picture takes whatever
+ * height is left over.
+ */
 .screen.worlds-home {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
   gap: 10px;
+  overflow: hidden;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.sliders-icon circle {
+  fill: var(--surface);
 }
 
 .home-top {
@@ -4742,6 +4756,8 @@ button {
 }
 
 .worlds {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -4760,10 +4776,13 @@ button {
   scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .world-hero {
-  height: min(42dvh, 360px);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 130px;
   margin: 0 14px;
   border: 2px solid var(--edge);
   border-radius: 20px;
@@ -4788,11 +4807,21 @@ button {
 }
 
 .world-info {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 14px 20px 0;
   text-align: center;
+}
+
+.world-new {
+  min-height: 36px;
+  margin-top: -4px;
+}
+
+.world-new.sure {
+  color: var(--danger);
 }
 
 .world-number {
@@ -4810,20 +4839,10 @@ button {
   line-height: 1;
 }
 
-.world-tagline {
-  color: var(--muted);
-}
-
 .world-facts {
   font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.world-steps {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  font-size: 1.3rem;
+  font-size: clamp(0.74rem, 3.6vw, 0.9rem);
+  white-space: nowrap;
 }
 
 .world-locked {
@@ -4834,72 +4853,124 @@ button {
 }
 
 .world-reached {
-  font-weight: 700;
   color: var(--teal);
 }
 
-/*
- * Always in view at the bottom of the screen, even when a world's card is longer than the screen.
- * Fixed, not sticky: on Android the page can be taller than what shows, and sticky ends up hidden.
- */
+/* The bar of the worlds, at the bottom: a tray with the arrows and the five worlds on a trail. */
 .world-nav {
-  position: fixed;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  padding: 16px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(180deg, transparent, var(--bg) 30%);
+  padding: 0 14px;
 }
 
-/* Room for the world buttons under the last line of the home screen. */
-.screen.worlds-home {
-  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+.world-nav-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.world-nav-hint span {
+  display: inline-block;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.nudge-left {
+  animation: nudge-left 1.6s ease-in-out infinite;
+}
+
+.nudge-right {
+  animation: nudge-right 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge-left {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateX(-4px); }
+}
+
+@keyframes nudge-right {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateX(4px); }
+}
+
+.world-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--edge);
+}
+
+.world-dots {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+/* The trail that joins the five worlds. */
+.world-dots::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 50%;
+  border-top: 2px dashed var(--line);
 }
 
 .world-arrow {
+  flex: none;
   width: 40px;
   height: 40px;
   border: 2px solid var(--edge);
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 2px 0 var(--edge);
+  background: var(--primary);
+  color: var(--primary-ink);
   font-size: 1.6rem;
+  font-weight: 700;
   line-height: 1;
 }
 
 .world-arrow:disabled {
-  opacity: 0.35;
+  background: var(--surface);
+  color: var(--ink);
+  opacity: 0.3;
 }
 
 .world-dot {
+  position: relative;
   width: 38px;
   height: 38px;
   border: 2px solid transparent;
   border-radius: 50%;
-  background: none;
+  background: var(--surface);
   font-size: 1.15rem;
-  opacity: 0.55;
+  opacity: 0.6;
   transition: opacity 200ms ease, transform 200ms var(--ease-out);
 }
 
 .world-dot.on {
   border-color: var(--edge);
-  background: var(--surface);
   opacity: 1;
-  transform: scale(1.12);
-}
-
-.home-note {
-  padding: 0 20px;
-  text-align: center;
+  transform: scale(1.14);
+  box-shadow: 0 2px 0 var(--edge);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nudge-left,
+  .nudge-right,
   .wobble-1,
   .wobble-2,
   .wobble-3,

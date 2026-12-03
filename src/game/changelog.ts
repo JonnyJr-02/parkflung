@@ -11,6 +11,15 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.17',
+    title: 'Un menu più chiaro',
+    changes: [
+      'Il menu principale sta tutto nello schermo, senza scorrere: per ogni mondo solo l\'immagine, il nome, i numeri e il pulsante per giocare.',
+      'In fondo la barra dei mondi si vede meglio: «scorri per cambiare mondo», frecce colorate e i cinque mondi uniti da un sentierino.',
+      'Il simbolo delle Impostazioni ora è di un solo colore.',
+    ],
+  },
+  {
     version: '3.16',
     title: 'Un nuovo simbolo',
     changes: ['Il pulsante delle Impostazioni nel menu ha un nuovo simbolo: tre cursori colorati, come un mixer.'],

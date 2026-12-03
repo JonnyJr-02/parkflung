@@ -78,7 +78,11 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
 - **Telefoni alti:** nel cammino a tutto schermo la scena si allunga invece di tagliarsi ai lati: il
   cielo resta alto come sempre e sale, la terra e il sentiero si allungano fino in fondo allo schermo
   (le curve diventano più alte), alberi, lampioni, partenza e traguardo restano della loro misura e si
-  spostano con il terreno. Nella Home i pulsanti dei mondi restano sempre in fondo allo schermo.
+  spostano con il terreno.
+- **Home:** sta tutta nello schermo, senza scorrere in su e in giù: per ogni mondo l'immagine (alta quanto
+  lo spazio che resta), il numero e il nome, i numeri (punti, domande, imprevisti, cambi) e il pulsante
+  («Gioca», oppure «Continua la partita» con sotto «Nuova partita», che chiede un secondo tocco). In fondo
+  la barra dei mondi: «scorri per cambiare mondo», le frecce e i cinque mondi uniti da un sentierino.
 - **Carte:** con la Carta Rivincita il percorso (la linea in alto e il sentiero del cammino) diventa
   d'oro, con luccichii che lo percorrono; con la Carta Diamante diventa color diamante.
 - **Correttore:** corregge gli errori di battitura e accetta una risposta senza le parole poco importanti,
@@ -103,7 +107,7 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   contatori di prova.
 - **Tema:** chiaro, anche quando il telefono è in modalità scura; con la modalità hardcore attiva tutto
   il gioco passa al tema rosso scuro.
-- **Impostazioni:** in Home, il pulsante con i tre cursori colorati (come un mixer) di fianco alla coppa dei trofei.
+- **Impostazioni:** in Home, il pulsante con i tre cursori (un solo colore) di fianco alla coppa dei trofei.
 - **Trofei:** pulsante con la coppa di fianco alle Impostazioni, 34 trofei. Ogni mondo ha il suo trofeo appena
   se ne raggiunge il traguardo, con o senza timer (quelli già raggiunti lo ricevono subito). «Gioco finito» e «Gioco finito
   hardcore» chiedono il traguardo di tutti e 5 i mondi nella stessa modalità; per ogni mondo anche un trofeo per
