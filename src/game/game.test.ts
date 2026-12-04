@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { builtIn, derived, family, LETTER_GROUPS, MIN_LETTER_ANSWERS, mergeBank, mergeCustom, pickNext } from './bank'
+import { builtIn, derived, family, LETTER_GROUPS, MIN_LETTER_ANSWERS, mergeBank, mergeCustom, pickNext, topic } from './bank'
 import { editDistance, matchAnswer, stem, tokenize } from './match'
-import { compile, parseJson, parseText, parseUpload, type RawQuestion } from './parse'
+import { compile, parseJson, parseText, parseUpload, type Question, type RawQuestion } from './parse'
 import { maxQuestions, stepOf, stopsFor, SWAPS, TIERS } from './tiers'
 import { isUnlocked, nextWorld, WORLDS } from './worlds'
 
@@ -190,6 +190,47 @@ describe('choosing questions', () => {
       const next = pickNext(mixed, {}, [mixed[0]!])!
       expect(family(next.prompt)).not.toBe(family(mixed[0]!.prompt))
     }
+  })
+
+  it('sorts questions into broad topics', () => {
+    expect(topic('Una canzone di Vasco Rossi')).toBe('musica')
+    expect(topic('Una città del Giappone')).toBe('geografia')
+    expect(topic('Uno Stato dove si parla spagnolo')).toBe('geografia')
+    expect(topic('Un piatto tipico della cucina romana')).toBe('cibo')
+    expect(topic('Un animale che inizia con la C')).toBe('lettera')
+    expect(topic('Un elettrodomestico')).toBe('altro')
+  })
+
+  it('moves from topic to topic and gives each its turn', () => {
+    const real = mergeBank([])
+    let state = 7
+    const random = () => {
+      state = (state * 1103515245 + 12345) % 2147483648
+      return state / 2147483648
+    }
+    const shares: Record<string, number> = {}
+    let total = 0
+    for (let game = 0; game < 40; game++) {
+      const asked: Question[] = []
+      for (let turn = 0; turn < 20; turn++) {
+        const next = pickNext(real, {}, asked, true, random)!
+        if (asked.length > 0) expect(topic(next.prompt)).not.toBe(topic(asked[asked.length - 1]!.prompt))
+        asked.push(next)
+        shares[topic(next.prompt)] = (shares[topic(next.prompt)] ?? 0) + 1
+        total++
+      }
+    }
+    const topics = new Set(real.map((question) => topic(question.prompt)))
+    for (const name of topics) expect(shares[name] ?? 0).toBeGreaterThan(0)
+    for (const name of topics) expect((shares[name] ?? 0) / total).toBeLessThan(0.25)
+  })
+
+  it('brings old questions back from anywhere in the bank, not only the first ones', () => {
+    const real = mergeBank([])
+    const seen = Object.fromEntries(real.map((question) => [question.id, 1]))
+    const index = new Map(real.map((question, i) => [question.id, i]))
+    const picked = Array.from({ length: 100 }, () => index.get(pickNext(real, seen, [])!.id)!)
+    expect(picked.some((i) => i > real.length / 2)).toBe(true)
   })
 
   it('replaces an uploaded question with the same text', () => {

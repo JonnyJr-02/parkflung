@@ -406,19 +406,63 @@ export function mergeCustom(
  * Questions of one family look alike ("Una città del Giappone", "Una città della Spagna"):
  * the family is the first word that is not an article, and every letter question is one family.
  */
+const familyCache = new Map<string, string>()
+
 export function family(prompt: string): string {
-  if (/ che inizia con la \S+$/i.test(prompt)) return 'lettera'
-  return tokenize(prompt)[0] ?? prompt
+  let found = familyCache.get(prompt)
+  if (found === undefined) {
+    found = / che inizia con la \S+$/i.test(prompt) ? 'lettera' : (tokenize(prompt)[0] ?? prompt)
+    familyCache.set(prompt, found)
+  }
+  return found
+}
+
+/**
+ * The broad subject of a question, read from words in its text: the first rule that matches wins,
+ * and what matches none is 'altro'. Topics are wider than families, so a game can move from
+ * music to food to geography instead of drawing the subjects that simply have more questions.
+ */
+const TOPIC_RULES: ReadonlyArray<readonly [string, RegExp]> = [
+  ['lettera', / che inizia con la \S+$/i],
+  ['parole', /\bparol|\brima\b|in tutti i sensi|modo (per|di) dire|soprannom|abbreviazion|diminutiv|in un'altra lingua|\bnome inglese|proverbi|\bverbo|aggettiv|insulto|parolacc/i],
+  ['giochi', /videogioc|\bgioc[ho]|giocattol|\bcarte\b|carta (da gioco|o un seme)|pokémon|minecraft|nintendo|playstation|lego|monopoly|super ?mario|picchiaduro|sparatutto|scacchi|cartone|cartoni|anime\b|manga|fumett|supereroe|x-men|disney|pixar/i],
+  ['sport', /\bsport|calci|squadr|tennis|formula 1|\bf1\b|pilot|olimpi|ciclis|basket|\bnba\b|palestr|stadio|allenator|pugil|boxe|golf|\bvela\b|rugby|pallavolo|\bsci\b|sciator|campion|mondiali|champions|serie a|nuot|atlet|maratona|moto ?gp|ciclist|tour de|giro d'italia|padel|surf|skate|arti marziali|lotta|scherma|ippic|equitazion|portier|yoga|sciistic/i],
+  ['musica', /canzon|cantant|\bband\b|music|strument|rapper|\brap\b|album|sanremo|lirica|\bopera\b|orchestr|chitarr|\bdisco\b|discotec|festival|\bdj\b|balli?\b|danza|ballerin/i],
+  ['cibo', /piatt|cucin|\bcibo|frutt|verdur|\bdolc|\bpasta\b|formagg|\bvin[oi]\b|birr|cocktail|bevand|fatt[ao] con|gelat|\bpane\b|salum|spezi|ingredient|colazion|pizz|caffè|\btè\b|tisan|marmellat|antipast|\bcibi\b|liquor|aperitiv|merend|biscott|cioccolat|caramell|torta|ricett|sugo|condiment|\bolio\b|\bsalsa|zuppa|minestr|panino|panin|fast food|ristorant|pasticc|forno|mangia|\bpesce da|carne|uova|patat|pomodor|agrum|mela\b|mele\b|uva\b|peperoncin|legum|zucc|funghi|melanzan/i],
+  ['animali', /animal|uccell|\bpesc[ei]\b|insett|\bcane\b|\bcani\b|gatt|razz|alber|fior[ei]|piant|squal|serpent|dinosaur|mammifer|rettil|cavall|farfall|ragn|\bape\b|pappagall|gallin|conigli|primat|felin|balen|delfin|bosco|foresta|natura/i],
+  ['storia e cultura', /\bre\b|regin|imperator|storia|storic|guerr|antic|faraon|\bpapa\b|\bsant[oai]\b|filosof|scrittor|\blibr[oi]\b|romanz|poesi|poet|pittor|quadr[oi]|artist|scultur|scienzia|invenzion|inventat|mitolog|\bdi[oe]\b|\bdea\b|divinit|monument|muse[oi]|bibbi|promessi|divina commedia|rinasciment|risorgiment|medieval|dittator|president|politic|partit|costituzion|repubblic|ministero|elemento chimic|pianet|costellazion|scienz|-logia|\bosso\b|organo|ormon|malatti|teatr|commedia|shakespeare|fiab|favol|leggend|mitic|cavalier|faraon|egitt|romani|grec|battagli/i],
+  ['film e tv', /\bfilm|serie|attor|attric|regist|programm|condutt|\btv\b|televis|cinema|saga|personaggio|reality|talent|netflix|sitcom|telefilm|soap|comic|youtub|influencer|famos[oa] (italian|nel mondo)/i],
+  ['geografia', /città|\bstat[oi]\b|paes[ei]|capital|region|provinc|fium|\blag[oh]|\bmar[ei]\b|isol|montagn|\bmont[ei]\b|vulcan|confin|continent|nazion|quartier|luogo|luoghi|desert|ocean|spiagg|cascat|valle|golfo|penisol|contrad|sestier|riviera|costiera|lingua parlata|bandier|aeroport|stazion[ei] (ferroviaria )?famos|ponte famos|castello italian|chiesa o una cattedrale|catena montuosa|località|unione (europea|sovietica)/i],
+  ['geografia', /tipic[oa] d(i|el|ella|ell'|egli|ei) [A-ZÀ-Ú]|famos[oa] di [A-ZÀ-Ú]/],
+  ['marche e tecnologia', /\bmarc[ah]e?\b|marchi|\bapp\b|telefon|computer|social|internet|\bsito|tecnolog|console|\bauto\b|automobil|modell[oi] di|aziend|smartphone|\bia\b|intelligenza artificiale|cripto|instagram|tiktok|whatsapp|google|apple|amazon|logo|slogan|pubblicit|catena di|compagnia aerea|banca|radio|giornal/i],
+]
+
+const topicCache = new Map<string, string>()
+
+export function topic(prompt: string): string {
+  let found = topicCache.get(prompt)
+  if (found === undefined) {
+    found = TOPIC_RULES.find(([, rule]) => rule.test(prompt))?.[0] ?? 'altro'
+    topicCache.set(prompt, found)
+  }
+  return found
 }
 
 /** How many of the last questions of a game keep their family away from the next one. */
 const FAMILY_MEMORY = 4
+/** How many of the last questions of a game keep their topic away from the next one. */
+const TOPIC_MEMORY = 2
+/** When questions come back, they are drawn from at least this share of the oldest ones. */
+const OLD_SHARE = 0.25
+const OLD_MIN = 40
 
 /**
  * The next question of a game, which goes on until the house. Never one already asked in this
- * game; never-played questions first, and none of the same family as the last few. When the new
- * ones are over and `repeat` is on, the ones played longest ago come back; with `repeat` off the
- * result is null.
+ * game; never-played questions first. A topic is drawn first and then a question inside it, so
+ * every subject has its turn: a topic weighs the square root of its questions, and less each time
+ * the game has already had it. None of the same family as the last few questions, and none of
+ * the same topic as the last two, as long as something else is left. When the new ones are over
+ * and `repeat` is on, the ones played longest ago come back; with `repeat` off the result is null.
  */
 export function pickNext(
   bank: readonly Question[],
@@ -428,19 +472,54 @@ export function pickNext(
   random: () => number = Math.random,
 ): Question | null {
   const askedIds = new Set(asked.map((question) => question.id))
-  const recent = new Set(asked.slice(-FAMILY_MEMORY).map((question) => family(question.prompt)))
-  const pick = (from: readonly Question[]) => from[Math.floor(random() * from.length)] ?? null
-  const varied = (from: readonly Question[]) => from.filter((question) => !recent.has(family(question.prompt)))
+  const recentFamilies = new Set(asked.slice(-FAMILY_MEMORY).map((question) => family(question.prompt)))
+  const recentTopics = new Set(asked.slice(-TOPIC_MEMORY).map((question) => topic(question.prompt)))
+  const topicsSoFar = new Map<string, number>()
+  for (const question of asked) {
+    const name = topic(question.prompt)
+    topicsSoFar.set(name, (topicsSoFar.get(name) ?? 0) + 1)
+  }
+
+  const choose = (from: readonly Question[]): Question | null => {
+    const otherFamily = from.filter((question) => !recentFamilies.has(family(question.prompt)))
+    const otherTopic = otherFamily.filter((question) => !recentTopics.has(topic(question.prompt)))
+    const pool = otherTopic.length > 0 ? otherTopic : otherFamily.length > 0 ? otherFamily : from
+    if (pool.length === 0) return null
+    const groups = new Map<string, Question[]>()
+    for (const question of pool) {
+      const name = topic(question.prompt)
+      const group = groups.get(name)
+      if (group) group.push(question)
+      else groups.set(name, [question])
+    }
+    const entries = [...groups.values()]
+    const weights = entries.map(
+      (group) => Math.sqrt(group.length) / (1 + (topicsSoFar.get(topic(group[0]!.prompt)) ?? 0)),
+    )
+    let left = random() * weights.reduce((sum, weight) => sum + weight, 0)
+    let chosen = entries[entries.length - 1]!
+    for (let i = 0; i < entries.length; i++) {
+      left -= weights[i]!
+      if (left < 0) {
+        chosen = entries[i]!
+        break
+      }
+    }
+    return chosen[Math.floor(random() * chosen.length)] ?? null
+  }
 
   const fresh = bank.filter((question) => seen[question.id] === undefined && !askedIds.has(question.id))
-  if (fresh.length > 0) return pick(varied(fresh).length > 0 ? varied(fresh) : fresh)
+  if (fresh.length > 0) return choose(fresh)
   if (!repeat) return null
-  // Among the ones played longest ago, a few to choose from, so the order still feels random.
+  // The oldest quarter (ties included: a whole game is saved at once), so the order still feels
+  // random and the questions that come first in the files are not favoured.
   const old = bank
     .filter((question) => !askedIds.has(question.id))
     .sort((a, b) => (seen[a.id] ?? 0) - (seen[b.id] ?? 0))
-    .slice(0, 30)
-  return pick(varied(old).length > 0 ? varied(old) : old)
+  if (old.length === 0) return null
+  const size = Math.min(old.length, Math.max(OLD_MIN, Math.ceil(old.length * OLD_SHARE)))
+  const cutoff = seen[old[size - 1]!.id] ?? 0
+  return choose(old.filter((question) => (seen[question.id] ?? 0) <= cutoff))
 }
 
 export function countFresh(bank: readonly Question[], seen: Readonly<Record<string, number>>): number {

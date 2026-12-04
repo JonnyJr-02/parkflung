@@ -11,6 +11,14 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '3.18',
+    title: '2000 domande',
+    changes: [
+      'Ora ci sono più di 2000 domande: 400 nuove su musica, film e serie, sport, viaggi, cucina, storia, parole, cartoni, videogiochi e tanto altro.',
+      'Le domande si mescolano meglio: in una partita gli argomenti si alternano e non ne esce mai uno due volte di fila.',
+    ],
+  },
+  {
     version: '3.17',
     title: 'Un menu più chiaro',
     changes: [

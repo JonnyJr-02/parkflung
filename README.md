@@ -44,9 +44,14 @@ al traguardo del mondo. App per telefono (PWA), in italiano.
   può fermarsi indecisa anche su uno o due gradini più in basso (con il gradino sopra che lampeggia) e poi
   ripartire più in alto. Con Marco B. la barra riempie il termometro fino in cima. Il termometro si
   allunga fino a riempire lo schermo del telefono; le rarità restano della loro misura, più distanziate.
-- **Domande:** 1600, di ogni genere, in ordine casuale diverso per ogni telefono. Escono prima
+- **Domande:** 2004, di ogni genere, in ordine casuale diverso per ogni telefono. Escono prima
   quelle mai giocate, mai una ripetuta nella stessa partita e mai due della stessa famiglia vicine
   (per esempio due «Una città del…»); in Impostazioni si può scegliere se, finite quelle, devono ricapitare.
+  Ogni domanda ha un argomento (musica, film e TV, sport, geografia, cibo, storia e cultura, animali,
+  giochi, parole, marche e tecnologia, lettere, altro: `topic` in src/game/bank.ts): si estrae prima
+  l'argomento, pesato con la radice quadrata delle sue domande e meno ogni volta che è già uscito nella
+  partita, poi una domanda a caso; mai lo stesso argomento due volte di fila. Quando ricapitano, si
+  pesca dal quarto più vecchio, così non escono sempre le prime dei file.
   Le domande troppo aperte («Una cosa rossa», «Una cosa che fa rumore»…) sono state tolte o rese più
   precise; 93 domande chiuse (film di un regista o con un attore, calciatori di una squadra, canzoni di
   un cantante, libri, quadri, premi Nobel…) vengono da Wikidata, con le risposte in ordine di fama.
